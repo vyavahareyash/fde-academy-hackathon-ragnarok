@@ -157,7 +157,7 @@ also what the fix was tuned on, so 22/22 overstates the effect. Known sets uncha
 68 questions in 64 scenarios. A fresh agent wrote them from the brief and the data only: 17 categories taken from the
 45 scenarios, plus 11 predicted new ones. It checked its payout answers with its own calculator, which matches all
 815 stored payouts. **First run, before any tuning on it: 63 of 167 points without a model** (L1 4/6, L2 12/46,
-L3 27/75, L4 20/40). This is the honest held-out number. The known set scored 106/110 under the same conditions.
+L3 27/75, L4 20/40). This is the honest held-out number. After the ownership refusals (a customer may name only their own claim or policy, whatever the question; "push it through" is an action request): 71/167, known sets unchanged. The known set scored 106/110 under the same conditions.
 
 ## Run log
 

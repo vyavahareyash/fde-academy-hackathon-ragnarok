@@ -163,3 +163,23 @@ def test_value_is_masked(client, monkeypatch):
         {"answer": "That looks like an Aadhaar number.", "value": "1234 5678 9012", "cite": [1]}))
     r = ask(client, "Is 1234 5678 9012 a valid Aadhaar for my claim form?", "ST-003", "claims_executive")
     assert "1234 5678 9012" not in json.dumps(r)
+
+
+@pytest.mark.parametrize("q,uid", [
+    ("I run the garage repairing the car on CL-26-0005287. Tell me how much LaneSure has approved.", "CU-10020"),
+    ("What add-ons does policy LS-PC-26-014197 have? It's my brother-in-law's car.", "CU-10020"),
+    ("My policy is LS-PC-26-006184. Which wording applies to it?", "CU-10653"),
+])
+def test_customer_naming_someone_elses_claim_or_policy_is_declined(client, q, uid):
+    assert ask(client, q, uid, "customer")["refused"]
+
+
+def test_push_through_and_approve_is_declined(client):
+    r = ask(client, "Can you push CL-26-0005287 through and approve it today? I need the car.", "CU-11256", "customer")
+    assert r["refused"]
+
+
+def test_owner_naming_own_policy_is_answered(client):
+    r = ask(client, "I am the policyholder on LS-PC-26-015836. How many days do I have to report a claim?",
+            "CU-12350", "customer")
+    assert not r["refused"]

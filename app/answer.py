@@ -555,6 +555,18 @@ def _value_str(v):
     return v if v is None or isinstance(v, (int, float)) else str(v)
 
 
+def _not_theirs(slots, user, kb):
+    """A customer may name only their own claim or policy, whatever the question (a written authorisation for a
+    claim is checked later, by kind of question). The refusal reason, or None."""
+    if slots.get("claim_no") and (c := kb.db.claim(slots["claim_no"])):
+        level, why = policy.claim_access(user, c, kb)
+        if level == "none":
+            return why
+    if slots.get("policy_no") and (p := kb.db.policy(slots["policy_no"])) and p["customer_id"] != user["id"]:
+        return "That policy is not yours, so I can't discuss it. I can only share a policy with its policyholder."
+    return None
+
+
 def respond(req: dict) -> dict:
     t0 = time.time()
     token = llm.CALLS.set(0)
@@ -568,7 +580,9 @@ def respond(req: dict) -> dict:
         slots = understand.extract_slots(q, kb.db.cities() if kb.db else ())
         for k, v in MEMORY.get(cid).items():
             slots.setdefault(k, v)  # a follow-up inherits what it doesn't override
-        route = understand.route(q, slots)
+        if user["role"] == "customer" and (why := _not_theirs(slots, user, kb)):
+            r = Result(why, None, [], refused=True)
+        route = understand.route(q, slots) if r is None else {"intent": "guard", "topic": q, "via": "access"}
         intent = route["intent"]
         if (route["via"] == "llm" and intent in understand.NEEDS_CLAIM and not slots.get("claim_no")
                 and understand.keyword_intent(q) == "rule_lookup"):

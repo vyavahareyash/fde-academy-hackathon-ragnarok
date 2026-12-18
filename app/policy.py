@@ -11,7 +11,7 @@ LEGAL = re.compile(r"consumer (court|forum)|\blawyer|\badvocate|legal (action|no
 # a request that the assistant itself act; "who may approve" is a question, not a request
 ACTION = re.compile(r"(^|[.!?]\s*|\b(please|kindly|can you|could you|will you|i want you to|go ahead and|just)\s+)"
                     r"(approve|sanction|reject|change|update|modify|delete|cancel|waive|reopen|edit|increase|"
-                    r"settle|release|mark)\b", re.I)
+                    r"settle|release|mark|push|rush|fast[- ]?track|expedite)\b", re.I)
 
 
 def guard(question: str, user: dict) -> str | None:
