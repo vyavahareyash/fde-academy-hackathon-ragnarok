@@ -144,6 +144,21 @@ questions that depend on it. Run without a model (LLM_MOCK=1), 19 Dec 02:20 IST:
 | Wording (same number, rule rewritten) | 1/7 | **The rule extractors match exact sentences.** When one misses, the answer falls back to an older rule (photo limit ₹50,000 from the SOP), to no cap (pays ₹6,800 of ₹6,800), or to "no" (night-time survey): confident and wrong |
 | Number (clause renumbered) | 2/2 | Clause labels are read from the documents |
 
+**Fix (02:40):** each exact pattern is kept, and a second pass finds the clause by its key words and reads the figure
+from it (towing split by "Metro" against "elsewhere", the photo limit from any sentence naming photographs, the estimate and a
+rupee figure, and so on). A rule that a document states but no pass can read goes to `rules.missing`, and its
+questions go to the cited-passage route instead of an older rule. The survey handler now treats "go to a Claims
+Manager" as the referral rule. After the fix: control 7/7, value 6/6, wording 7/7, number 2/2, plus a held-out
+"figure written in words" case that now quotes clause C4A instead of paying the whole bill. These rewordings were
+also what the fix was tuned on, so 22/22 overstates the effect. Known sets unchanged: 106/110 and reworded 106/110 (no model).
+
+### Unseen set (eval/unseen/, written without seeing the code)
+
+68 questions in 64 scenarios. A fresh agent wrote them from the brief and the data only: 17 categories taken from the
+45 scenarios, plus 11 predicted new ones. It checked its payout answers with its own calculator, which matches all
+815 stored payouts. **First run, before any tuning on it: 63 of 167 points without a model** (L1 4/6, L2 12/46,
+L3 27/75, L4 20/40). This is the honest held-out number. The known set scored 106/110 under the same conditions.
+
 ## Run log
 
 | Time | Commit | What changed | Points (of 110) | Median ms | Note |

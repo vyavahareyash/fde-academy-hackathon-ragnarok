@@ -284,7 +284,8 @@ def h_survey_type(slots, user, kb, ctx):
         reasons.append(("physical", f"the estimate {fmt_amount(c['estimate_amount'])} is above the photo limit "
                                     f"{fmt_amount(limit)}"))
         src.append(lsrc)
-    want = "refer" if re.search(r"\brefer", q) else "physical"
+    # "go to / referred to a Claims Manager" is the referral rule (4.6); a physical survey is a different one
+    want = "refer" if re.search(r"\brefer|claims manager|escalat", q) else "physical"
     hit = [r for r in reasons if r[0] == want or (want == "physical" and r[0] == "refer")]
     ans = "yes" if hit else "no"
     why = "; ".join(r[1] for r in reasons) or f"the estimate is within the photo limit {fmt_amount(limit)}"
@@ -511,6 +512,9 @@ def h_document_content(slots, user, kb, ctx):
     return Result(facts, None, src, keep=re.findall(r"X{4} X{4} \d{4}", facts))
 
 
+NEEDS_RULE = {"towing": {"towing"}, "consumables": {"c4a"}, "survey_type": {"night", "odometer"},
+              "complaint_deadline": {"grievance"}, "period_rule": {"intimation"}, "intimation_on_time": {"intimation"}}
+
 HANDLERS = {
     "siu_finding": h_document_content, "document_content": h_document_content,
     "clarify": h_clarify, "claim_status": h_claim_status, "count_claims": h_count_claims,
@@ -583,6 +587,8 @@ def respond(req: dict) -> dict:
                     r = Result("The written authorisation on file covers only this claim's status and the amount "
                                "payable.", None, [why], refused=True)
                 ctx.update(claim=claim, letter=why if level == "status_payable" else None)
+        if r is None and NEEDS_RULE.get(intent, set()) & kb.rules.missing:
+            intent = "rule_lookup"  # the rule is in the documents but could not be read: quote it, never guess
         if r is None:
             try:
                 r = HANDLERS.get(intent, h_rule_lookup)(slots, user, kb, ctx)

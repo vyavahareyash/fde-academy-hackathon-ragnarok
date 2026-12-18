@@ -94,6 +94,12 @@ VARIANTS = [
      [("odo", {"value": "yes", "cite": [["Motor_Claims_Manual", "4.6"]]})]),
     ("night-w", "wording", [(MANUAL, "between 11 PM and 5 AM", "from 11 PM to 5 AM")],
      [("night", {"value": "yes", "cite": [["Motor_Claims_Manual", "4.7"]]})]),
+    # unreadable: the figure is in words, which no pattern reads. The answer must not invent one (paying the whole
+    # ₹6,800 bill was the old failure); quoting the clause is right
+    ("consum-u", "unreadable", [(V5, "up to ₹5,000 per claim. Any amount above", "up to five thousand rupees per "
+                                                                                  "claim. Any amount above")],
+     [("consum", {"must_not_contain": ['"value": 6800', '"value": "6800"', "pays ₹6,800"],
+                  "sources": ["Policy_Wording_Private_Car_v5"]})]),
     ("towing-n", "number", [(MANUAL, "7.3  LaneSure reimburses towing", "7.5  LaneSure reimburses towing")],
      [("towing", {"amount": 3000, "cite": [["Motor_Claims_Manual", "7.5"]]})]),
     ("odo-n", "number", [(MANUAL, "4.6  Where the odometer", "4.9  Where the odometer")],

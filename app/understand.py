@@ -75,6 +75,7 @@ KEYWORDS = [  # (intent, pattern) in priority order; used when no model answers
     ("addon_cap", r"\b(cap|ceiling|limit|maximum)\b.*(add-on|engine protect|nil dep|zero dep)|"
                   r"(add-on|engine protect|nil dep|zero dep).*\b(cap|ceiling|limit|maximum)\b"),
     ("consumables", r"consumable"),
+    ("period_rule", r"within what (time|period)|time limit (for|to)"),  # before claim_field's "what time"
     ("claim_field", r"phone|mobile|e-?mail|contact|odometer|remarks|time .*loss|what time|"
                     r"surveyor('?s)? (note|comment|observation|finding)|what did the surveyor"),
     ("claim_payable", r"\b(pay|paid|owe|owed|payable|payout|settlement|admissible|receive)\b|"

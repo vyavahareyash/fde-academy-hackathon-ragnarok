@@ -25,6 +25,25 @@ def money(s):
     return int(s.replace(",", "").replace(" ", "")) if s else None
 
 
+OTHER_PLACE = r"\b(else|elsewhere|outside|other|non-metro|any ?where)\b"
+
+
+def split_by_place(text):
+    """(metro amount, other amount) from a clause that gives one rupee limit inside Metro Cities and one elsewhere,
+    in any phrasing: each part of the sentence that holds one amount is labelled by its own words."""
+    parts = re.split(r";|\.\s|,\s*(?:and|but|while|whereas)\b|\band\b(?=\s+(?:up to|to a|to |only|₹))", text)
+    metro = other = None
+    for p in parts:
+        amts = re.findall(r"₹\s*([\d,]+)", p)
+        if len(amts) != 1:
+            continue
+        if re.search(OTHER_PLACE, p, re.I):
+            other = money(amts[0])
+        elif re.search(r"metro", p, re.I):
+            metro = money(amts[0])
+    return metro, other
+
+
 def parse_schedule_a(lines):
     """Rates by part group and metal bands (max_months, pct) from a depreciation table, in any of its phrasings:
     'Exceeding 1 year, not exceeding 2 years 10%', 'Metal parts, 1 to 2 years 10%', 'above 10 years 50%'."""
@@ -82,6 +101,7 @@ class Rules:
         for c in kb.chunks:
             self.by_file.setdefault(c.file, []).append(c)
         self.meta = kb.meta
+        self.missing = set()  # rules a document states but no pattern could read: answer from the passage instead
         self._wordings()
         self._addons()
         self._manual()
@@ -118,10 +138,17 @@ class Rules:
             except (TypeError, ValueError):
                 continue
             w = Wording(v, name, m["effective_from"], m["effective_to"])
-            if f := self._chunk(name, r"within (\d+ (?:hours|days)) of the loss"):
+            if f := self._chunk(name, r"(?:within|no later than|not later than|inside)\s+(\d+ (?:hours|days))\s+"
+                                      r"(?:of|after|from)\s+the\s+loss"):
                 w.intimation = f[2].group(1)
+            elif self._chunk(name, r"^F1\b"):
+                self.missing.add("intimation")
             if f := self._chunk(name, r"^C4A\b.*?(?:up to ₹\s*([\d,]+)|in full)"):
                 w.c4a_cap = money(f[2].group(1))
+            elif f := self._chunk(name, r"^C4A\b.*?₹\s*([\d,]+)"):  # "subject to a ceiling of ₹X", "capped at ₹X"
+                w.c4a_cap = money(f[2].group(1))
+            elif self._chunk(name, r"^C4A\b"):
+                self.missing.add("c4a")
             w.rates, w.metal_bands = parse_schedule_a(self._lines(name, "Schedule A"))
             for line in self._lines(name, "Schedule B"):
                 m2 = re.search(r"(up to and including|above)\s+([\d,]+)\s*cc\s+₹\s*([\d,]+)", norm(line), re.I)
@@ -182,7 +209,7 @@ class Rules:
         self.manual = names[0] if names else None
         f = self.manual
         self.regions, self.metro, self.night_window, self.odometer_refer_km = {}, set(), None, None
-        self.manual_src = {}
+        self.towing_base, self.manual_src = None, {}
         if not f:
             return
         for c in self.by_file[f]:
@@ -209,6 +236,7 @@ class Rules:
                 self.manual_src["labour"] = f"{f}, {c.locator}"
             if re.search(r"complaint made on a recorded call is raised on the date of the call", t):
                 self.manual_src["call_complaint"] = f"{f}, {c.locator}"
+        self._manual_tolerant(f)
         self.endorsements = {}
         for c in self.by_file[f]:
             if m := re.match(r"Annexure C, endorsement (E-\d+)", c.locator):
@@ -219,6 +247,37 @@ class Rules:
                 self.endorsements[m.group(1)] = {"status": status, "effective": parse_date(t),
                                                  "amends": am.group(1) if am else None, "text": t,
                                                  "src": f"{f}, {c.locator}"}
+
+    def _manual_tolerant(self, f):
+        """Second pass for the rules the exact patterns missed: find the clause by its key words, read the figure
+        from it. A clause found but not read goes to self.missing."""
+        body = [(c, norm(c.text)) for c in self.by_file[f] if not c.locator.startswith("Annexure")]
+        if self.night_window is None:
+            for c, t in body:
+                if re.search(r"Night-time loss:", t):
+                    if m := re.search(r"Night-time loss:.*?(\d+)\s*PM\b.{0,25}?(\d+)\s*AM\b", t):
+                        self.night_window = (int(m.group(1)) + 12, int(m.group(2)))
+                        self.manual_src["night"] = f"{f}, {c.locator}"
+                    else:
+                        self.missing.add("night")
+        if self.odometer_refer_km is None:
+            for c, t in body:
+                if re.search(r"odometer", t, re.I) and re.search(r"Claims Manager", t):
+                    if m := re.search(r"([\d,]{5,})\s*km", t):
+                        self.odometer_refer_km = money(m.group(1))
+                        self.manual_src["odometer"] = f"{f}, {c.locator}"
+                    else:
+                        self.missing.add("odometer")
+        if self.towing_base is None:
+            for c, t in body:
+                if re.search(r"\btow", t, re.I) and re.search(r"metro", t, re.I) and "₹" in t:
+                    metro, other = split_by_place(t)
+                    if metro and other:
+                        self.towing_base = (metro, other)
+                        self.manual_src["towing"] = f"{f}, {c.locator}"
+                        break
+            else:
+                self.missing.add("towing")
 
     def region_of(self, city):
         return self.regions.get((city or "").strip().title()) or self.regions.get(city)
@@ -296,11 +355,16 @@ class Rules:
                     "causes": causes, "days": int(r.group(1)),
                     "loss_from": parse_date(w.group(1)) if w else None, "loss_to": parse_date(w.group(5)) if w else None,
                     "src": loc(r"intimated within \d+ days")})
-            if p := re.search(r"assessed on photographs when the (?:garage )?estimate is up to ₹?\s*([\d,]+)", full):
-                eff = re.search(r"(?:With effect from|from) (" + DATE_RE + ")", full)
+            p = re.search(r"assessed on photographs when the (?:garage )?estimate is up to ₹?\s*([\d,]+)", full)
+            if not p:  # any phrasing: one sentence naming photographs, the estimate and a rupee figure
+                p = next((m for s in re.split(r"(?<=\.)\s", full) if re.search(r"photo", s, re.I)
+                          and re.search(r"estimate", s, re.I) and (m := re.search(r"₹\s*([\d,]+)", s))), None)
+            if p:
+                eff = (re.search(r"(?:With effect from|from) (" + DATE_RE + ")", full)
+                       or re.search(r"(?:With effect from|from) (" + DATE_RE + ")", full, re.I))
                 self.overrides["photo"].append({
                     "file": name, "from": parse_date(eff.group(1)) if eff else issued, "until": until,
-                    "amount": money(p.group(1)), "causes": causes, "src": loc(r"assessed on photographs")})
+                    "amount": money(p.group(1)), "causes": causes, "src": loc(r"photograph")})
 
     @staticmethod
     def _cause_match(rule_causes, claim_cause):
@@ -442,6 +506,10 @@ class Rules:
         for name in self._docs("grievance_policy"):
             if f := self._chunk(name, r"resolves it within (\d+) days"):
                 self.resolve_days = (int(f[2].group(1)), f"{name}, {f[0]}")
+            elif f := self._chunk(name, r"\b(?:resolv|clos|settl)\w*\b\D{0,40}?(\d+)\s+(?:calendar\s+)?days"):
+                self.resolve_days = (int(f[2].group(1)), f"{name}, {f[0]}")
+            else:
+                self.missing.add("grievance")
 
     def complaint_deadline(self, raised):
         days, src = self.resolve_days

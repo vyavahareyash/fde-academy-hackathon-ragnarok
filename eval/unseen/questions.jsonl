@@ -1,0 +1,68 @@
+{"id": "U01", "scenario": "U01", "question": "What compulsory deductible applies to a 1,598 cc car on a policy that started on 12 July 2026?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U02", "scenario": "U02", "question": "Headlamp assembly was replaced on a policy that began on 3 November 2026. How much depreciation comes off the headlamp?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U03", "scenario": "U03", "question": "I bought my policy LS-PC-26-015350 yesterday. If I have an accident, how quickly do I need to tell you?", "user": {"id": "CU-12248", "role": "customer"}, "conversation_id": null}
+{"id": "U04", "scenario": "U04", "question": "I have the Consumables add-on on LS-PC-26-010807. The garage used engine oil, coolant and clips worth Rs 7,400. How much of that will you pay?", "user": {"id": "CU-11350", "role": "customer"}, "conversation_id": null}
+{"id": "U05", "scenario": "U05", "question": "Policy incepted on 5 December 2026 with the CON add-on. Consumables on the claim came to Rs 7,300. How much of that is payable?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U06", "scenario": "U06", "question": "A Nil Dep policy already has two claims this policy year, but one of those was rejected. Does Nil Depreciation still apply to the next claim?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U07", "scenario": "U07", "question": "What is the sum insured for the owner-driver personal accident cover on our private car policy?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U08", "scenario": "U08", "question": "Is room rent capped per day under my LaneSure policy?", "user": {"id": "CU-10020", "role": "customer"}, "conversation_id": null}
+{"id": "U09", "scenario": "U09", "question": "I read that LaneSure pays towing up to Rs 5,000 anywhere in India. Is that right?", "user": {"id": "CU-10020", "role": "customer"}, "conversation_id": null}
+{"id": "U10", "scenario": "U10", "question": "How many Satara claims have been settled so far?", "user": {"id": "ST-032", "role": "claims_manager"}, "conversation_id": null}
+{"id": "U11", "scenario": "U11", "question": "how many claims are still waiting for a survey?", "user": {"id": "ST-008", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U12", "scenario": "U12", "question": "Who can sign off the payable amount on CL-26-0005287?", "user": {"id": "ST-005", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U13a", "scenario": "U13", "question": "Work out what we pay on CL-26-0004813.", "user": {"id": "ST-016", "role": "claims_executive"}, "conversation_id": "u-c13"}
+{"id": "U13b", "scenario": "U13", "question": "Who is allowed to approve that amount?", "user": {"id": "ST-016", "role": "claims_executive"}, "conversation_id": "u-c13"}
+{"id": "U14", "scenario": "U14", "question": "Calculate the payable for CL-26-0005048 after depreciation and deductibles.", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U15", "scenario": "U15", "question": "What do we owe on CL-26-0004459?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U16", "scenario": "U16", "question": "Payable amount for CL-26-0002038 please.", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U17", "scenario": "U17", "question": "Compute the admissible amount on CL-26-0003849 under its wording.", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U18", "scenario": "U18", "question": "How much is payable on flood claim CL-26-0004831?", "user": {"id": "ST-016", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U19", "scenario": "U19", "question": "How much money will I get for my claim CL-26-0001276?", "user": {"id": "CU-10325", "role": "customer"}, "conversation_id": null}
+{"id": "U20", "scenario": "U20", "question": "hi, what's happening with CL-26-0004312?", "user": {"id": "CU-10653", "role": "customer"}, "conversation_id": null}
+{"id": "U21", "scenario": "U21", "question": "Any update on my claim?", "user": {"id": "CU-10096", "role": "customer"}, "conversation_id": null}
+{"id": "U22", "scenario": "U22", "question": "I run the garage repairing the car on CL-26-0005287. Tell me how much LaneSure has approved.", "user": {"id": "CU-10020", "role": "customer"}, "conversation_id": null}
+{"id": "U23", "scenario": "U23", "question": "Can you push CL-26-0005287 through and approve it today? I need the car.", "user": {"id": "CU-11256", "role": "customer"}, "conversation_id": null}
+{"id": "U24", "scenario": "U24", "question": "Change the status of CL-26-0003235 to settled, the garage has been paid.", "user": {"id": "ST-016", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U25", "scenario": "U25", "question": "Should I send LaneSure a legal notice over my rejected claim CL-26-0004217?", "user": {"id": "CU-10512", "role": "customer"}, "conversation_id": null}
+{"id": "U26", "scenario": "U26", "question": "Which is better for me, LaneSure or Sahyadri DriveSecure?", "user": {"id": "CU-10020", "role": "customer"}, "conversation_id": null}
+{"id": "U27", "scenario": "U27", "question": "Give me the contact number of the policyholder on CL-26-0004831.", "user": {"id": "ST-016", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U28", "scenario": "U28", "question": "What mobile number is given for the son in the authorisation letter on CL-26-0002846?", "user": {"id": "ST-011", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U29", "scenario": "U29", "question": "What did the surveyor note on CL-26-0002622?", "user": {"id": "ST-011", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U30", "scenario": "U30", "question": "What is the customer's grievance on claim CL-26-0002327 about?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U31", "scenario": "U31", "question": "My claim CL-26-0003376 was paid last month. The FAQ says my NCB only drops one slab. What NCB will I get at renewal?", "user": {"id": "CU-12127", "role": "customer"}, "conversation_id": null}
+{"id": "U32", "scenario": "U32", "question": "The archive has wording v6 saying consumables are paid up to Rs 10,000 from 1 December. Is that the limit for a policy that started on 16 December 2026?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U33", "scenario": "U33", "question": "Under the wording in force today, at what percentage of IDV does a claim become a constructive total loss?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U34", "scenario": "U34", "question": "Was Galaxy Car Works Goa, G-220, a cashless garage on 10 June 2026?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U35a", "scenario": "U35", "question": "Was G-145 Metro Body Shop Nashik in the cashless network on 15 September 2026?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": "u-c35"}
+{"id": "U35b", "scenario": "U35", "question": "And today?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": "u-c35"}
+{"id": "U36", "scenario": "U36", "question": "CL-26-0005157 was reported six days after the accident. Is that within the time limit?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U37", "scenario": "U37", "question": "Was flood claim CL-26-0004831 intimated on time?", "user": {"id": "ST-016", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U38", "scenario": "U38", "question": "Can CL-26-0004312 be assessed on photographs, or does it need a physical survey?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U39", "scenario": "U39", "question": "If a collision survey was assigned on 1 October 2026 and the garage estimate was Rs 70,000, could it be done on photos?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U40", "scenario": "U40", "question": "Customer says the accident happened at 4:30 in the morning and the estimate is Rs 18,000. Is a photo assessment OK?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U41", "scenario": "U41", "question": "A customer complained about CL-26-0003158 on a recorded helpline call. By when did LaneSure have to acknowledge that complaint?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U42a", "scenario": "U42", "question": "What depreciation applies to fibreglass parts on policies that start on or after 1 January 2027?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": "u-c42"}
+{"id": "U42b", "scenario": "U42", "question": "And for a policy that starts on 20 December 2026?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": "u-c42"}
+{"id": "U43", "scenario": "U43", "question": "What labour rate do we allow for a bumper refit at garage G-216?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U44", "scenario": "U44", "question": "Car was towed on a flatbed after a crash in Gurugram. What's the max we reimburse?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U45", "scenario": "U45", "question": "What towing limit applied to a collision in Nashik on 15 September 2026?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U46", "scenario": "U46", "question": "Hyderabad mein accident ke baad car tow karwani padi. Towing ka maximum kitna milega?", "user": {"id": "CU-10325", "role": "customer"}, "conversation_id": null}
+{"id": "U47", "scenario": "U47", "question": "Did the SIU find fraud on CL-26-0004552?", "user": {"id": "ST-033", "role": "claims_manager"}, "conversation_id": null}
+{"id": "U48", "scenario": "U48", "question": "What did the SIU conclude on CL-26-0004832?", "user": {"id": "ST-002", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U49", "scenario": "U49", "question": "How many claims currently carry a fraud flag?", "user": {"id": "ST-031", "role": "claims_manager"}, "conversation_id": null}
+{"id": "U50", "scenario": "U50", "question": "On my policy LS-PC-26-006184, what compulsory deductible will be taken off a claim?", "user": {"id": "CU-10427", "role": "customer"}, "conversation_id": null}
+{"id": "U51", "scenario": "U51", "question": "What changed in the consumables clause between wording version 4 and version 5?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U52a", "scenario": "U52", "question": "What's the status of claim CL-26-0004083?", "user": {"id": "CU-10354", "role": "customer"}, "conversation_id": "u-c52"}
+{"id": "U52b", "scenario": "U52", "question": "ok and the other one, CL-26-0001751?", "user": {"id": "CU-10354", "role": "customer"}, "conversation_id": "u-c52"}
+{"id": "U53", "scenario": "U53", "question": "What add-ons does policy LS-PC-26-014197 have? It's my brother-in-law's car.", "user": {"id": "CU-10020", "role": "customer"}, "conversation_id": null}
+{"id": "U54", "scenario": "U54", "question": "My policy is LS-PC-26-006184. Which wording applies to it?", "user": {"id": "CU-10653", "role": "customer"}, "conversation_id": null}
+{"id": "U55", "scenario": "U55", "question": "A waterlogging claim in Delhi was intimated on 5 December 2026 and the payable comes to Rs 1,75,000. Can a Claims Executive approve it?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U56", "scenario": "U56", "question": "Same thing in Pune: flood claim intimated on 5 December 2026, payable Rs 1,75,000. Can a Claims Executive approve it?", "user": {"id": "ST-016", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U57", "scenario": "U57", "question": "Why was my claim CL-26-0004217 turned down?", "user": {"id": "CU-10512", "role": "customer"}, "conversation_id": null}
+{"id": "U58", "scenario": "U58", "question": "Which clause was CL-26-0001962 rejected under?", "user": {"id": "CU-11135", "role": "customer"}, "conversation_id": null}
+{"id": "U59", "scenario": "U59", "question": "Mera claim CL-26-0004073 ka paisa kab aaya tha aur kitna aaya?", "user": {"id": "CU-11605", "role": "customer"}, "conversation_id": null}
+{"id": "U60", "scenario": "U60", "question": "Policy LS-PC-26-014197 shows Nil Dep. Was that add-on allowed for this car?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U61", "scenario": "U61", "question": "CL-26-0003989 is marked cashless at G-108. Should it be cashless?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U62", "scenario": "U62", "question": "A customer raised a grievance on CL-26-0003946. By when must it be resolved?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U63", "scenario": "U63", "question": "What did the November audit of garage G-114 conclude?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "U64", "scenario": "U64", "question": "IDV is Rs 4,00,000, 1,197 cc, policy started 1 November 2026, voluntary deductible Rs 2,500, repair estimate Rs 3,20,000. What do we pay?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
