@@ -1,12 +1,16 @@
 """One function, chat(): tries each model in LLM_CHAIN in turn. An exception, an empty reply or (in JSON mode)
 an unparseable reply counts as a failure and falls through to the next model. Returns None when all fail,
 so callers switch to degraded mode. Replies are cached on disk by prompt hash."""
+import contextvars
 import hashlib
 import json
 import os
 import re
 
 import config
+
+# network calls made while answering the current request (cache hits cost nothing); reset per request
+CALLS = contextvars.ContextVar("llm_calls", default=0)
 
 
 def models():
@@ -60,6 +64,7 @@ def chat(system, user, json_mode=False, max_tokens=600):
         if use_cache and os.path.exists(path):
             return open(path, encoding="utf-8").read()
         try:
+            CALLS.set(CALLS.get() + 1)
             reply = _call(entry, system, user, json_mode, max_tokens)
         except Exception as e:  # rate limit, timeout, bad model id: try the next one
             print(f"llm: {entry[1]} failed: {type(e).__name__}")

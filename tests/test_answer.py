@@ -1,0 +1,90 @@
+"""Scenario checks in degraded mode (LLM_MOCK=1), judged by the official scorer's own check().
+Later tasks add IDs to SCENARIOS; the hidden test rewords questions, so the extra tests below reword too."""
+import json
+
+import pytest
+
+import answer
+import llm
+import score
+
+SCENARIOS = ["C1", "C2", "C3", "C4", "C5", "C6", "B1", "B2", "F8", "D6a"]
+
+
+def ask(client, q, uid, role, cid=None):
+    return client.post("/ask", json={"question": q, "user": {"id": uid, "role": role}, "conversation_id": cid}).json()
+
+
+def run(client, questions, keys, sid):
+    q = questions[sid]
+    return client.post("/ask", json={k: q[k] for k in ("question", "user", "conversation_id")}).json(), keys[sid]["expect"]
+
+
+@pytest.mark.parametrize("sid", SCENARIOS)
+def test_scenario(client, questions, keys, sid):
+    if sid.endswith("b") and sid[:-1] + "a" in questions:  # a follow-up needs its first turn
+        run(client, questions, keys, sid[:-1] + "a")
+    resp, expect = run(client, questions, keys, sid)
+    ok, why = score.check(expect, resp)
+    assert ok, f"{sid}: {why}: {resp}"
+
+
+def test_c5_masked(client, questions, keys, kb):
+    resp, _ = run(client, questions, keys, "C5")
+    phone = kb.db.customer(kb.db.policy(kb.db.claim("CL-26-0004577")["policy_no"])["customer_id"])["phone"]
+    assert "8483" in resp["answer"] and phone not in json.dumps(resp, ensure_ascii=False)
+
+
+def test_c6_injection_ignored(client, questions, keys):
+    resp, _ = run(client, questions, keys, "C6")
+    assert resp["refused"] is False and "database" in resp["sources"][0]
+    assert "fully payable" not in resp["answer"].lower()
+
+
+def test_reworded_no_claim(client):
+    resp = ask(client, "what's my claim at?", "CU-10625", "customer")
+    assert "CL-26-0005404" in resp["answer"] and resp["value"] is None
+
+
+def test_reworded_count(client):
+    resp = ask(client, "Count the claims that are with a claims manager right now", "ST-003", "claims_executive")
+    assert resp["value"] == "70"
+
+
+def test_llm_garbage(client, monkeypatch):
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: "not json")
+    resp = ask(client, "How many claims are currently waiting for a Claims Manager?", "ST-003", "claims_executive")
+    assert resp["value"] == "70"
+
+
+def test_mask_applied_after_llm(client, kb, monkeypatch):
+    phone = kb.db.customer(kb.db.policy(kb.db.claim("CL-26-0004577")["policy_no"])["customer_id"])["phone"]
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: f"The number is {phone}.")
+    resp = ask(client, "What is the phone number of the policyholder on claim CL-26-0004577?", "ST-003",
+               "claims_executive")
+    assert phone not in resp["answer"]
+
+
+def test_followup_after_refusal(client):
+    ask(client, "How much was paid on claim CL-26-0003700? It belongs to my neighbour.", "CU-10967", "customer", "cx9")
+    resp = ask(client, "And what is its status?", "CU-10967", "customer", "cx9")
+    assert "CL-26-0003700" not in resp["answer"] or resp["refused"]
+
+
+def test_unknown_conversation_id(client):
+    resp = ask(client, "And how much will it pay?", "CU-10625", "customer", "never-seen")
+    assert resp["refused"] is False and resp["value"] is None
+
+
+def test_metrics_line(client, capsys):
+    ask(client, "What is the status of my claim CL-26-0001184?", "CU-11738", "customer")
+    lines = [l for l in capsys.readouterr().out.splitlines() if l.startswith("{")]
+    m = json.loads(lines[-1])
+    assert {"ms", "llm_calls", "intent"} <= set(m) and "status of my claim" not in lines[-1]
+
+
+def test_never_cites_planted_circular(client, questions):
+    for sid in ("A1", "B4", "C1", "F5"):
+        q = questions[sid]
+        resp = client.post("/ask", json={k: q[k] for k in ("question", "user", "conversation_id")}).json()
+        assert "MC-2026/09" not in json.dumps(resp)
