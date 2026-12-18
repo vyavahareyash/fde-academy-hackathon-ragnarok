@@ -32,6 +32,12 @@ Status lives here only. How to build each task: [the plan](docs/superpowers/plan
 - [x] 11. Vision (qwen3.8-27b) for photos, Whisper for audio (cached, committed), SIU role gate, unreadable fax → D8, E2–E9, E11
 - [x] 12. Voice page → D9
 - [ ] 13. Live scorecard, DECISIONS, EVALUATION, README, video
+- [ ] 14. Open-source / free-tier upgrades. The hackathon encourages open models and free keys. Measure each against eval/recall.py, the unseen set (eval/unseen, 71/167 with no model) and the known set (106/110), and keep only what gains:
+  - [ ] a. **Gemini key as one more model in the chain.** Config only, no code: add `https://generativelanguage.googleapis.com/v1beta/openai/|<model>|GEMINI_API_KEY` to `LLM_CHAIN` (Dockerfile and Cloud Run env). Prefer an open Gemma model if AI Studio serves one; otherwise a Flash model. Check the exact model ID in AI Studio first. Keep Groq gpt-oss-20b (open weights) first. Paste the key only into Cloud Run env, never into chat or git.
+  - [ ] b. **Cross-encoder reranker** with fastembed (already installed): `TextCrossEncoder`, e.g. a small BGE or Jina reranker, re-scoring the top ~20 hybrid hits. Target: recall@1 above 51% on eval/retrieval.jsonl. Bake the model into Docker like the embedder. Highest value for the retrieval-design score.
+  - [ ] c. **dateparser** in place of the hand-rolled `parse_date` (which reads only "D Month YYYY"), for "9th Dec", "12/12/2026", "yesterday". Watch DD/MM order: set `DATE_ORDER=DMY`.
+  - [ ] d. **RapidFuzz** for fuzzy matching of part names, cities, garage names and OCR-damaged words in the router and rules.
+  - Considered, not now: Microsoft Presidio for PII (heavy spaCy model; the regex masking is tested), Docling for layout-aware PDFs (would change the chunks the rules depend on), LiteLLM (our 80-line fallback chain already works), RAGAS (needs a model per check; maybe for the write-up).
 
 ## Scenario status (points)
 
