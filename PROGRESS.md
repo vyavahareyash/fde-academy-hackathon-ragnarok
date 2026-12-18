@@ -25,7 +25,7 @@ Status lives here only. How to build each task: [the plan](docs/superpowers/plan
 - [x] 4. Read-only DB helpers
 - [x] 5. Guard, access control, masking
 - [x] 6. Router + memory, DB intents, compose, respond, per-answer metrics log → C1–C6, B1, B2, F8, D6a
-- [ ] 7. Rule tables from documents
+- [x] 7. Rule tables from documents
 - [ ] 8. Payable calculator → B4–B7, D5, D6b, E1a
 - [ ] 9. Rule handlers → B3, E1b, A1, D1, D4, D7, E10, F1, F3, F6, F7
 - [ ] 10. Hybrid retrieval, cross-refs, rule_lookup, recall eval → A2–A4, D2, D3, F2, F4, F5
