@@ -22,7 +22,7 @@ Status lives here only. How to build each task: [the plan](docs/superpowers/plan
 - [x] 1. Config, LLM fallback (empty reply = failure), contract tests, requirements — **deploy still pending (gcloud)**
 - [x] 2. Ingestion by format, Tesseract OCR (image beats a noisy text layer), cache
 - [x] 3. Classify, clause chunks, BM25, KB
-- [ ] 4. Read-only DB helpers
+- [x] 4. Read-only DB helpers
 - [ ] 5. Guard, access control, masking
 - [ ] 6. Router + memory, DB intents, compose, respond, per-answer metrics log → C1–C6, B1, B2, F8, D6a
 - [ ] 7. Rule tables from documents
