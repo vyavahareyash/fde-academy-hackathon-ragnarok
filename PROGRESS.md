@@ -17,7 +17,7 @@ Status: `todo` · `wip` · `pass` · `fail`. Points in brackets. Total 114 (110 
 - [ ] Skeleton deployed to Cloud Run (target ~midnight)
 
 ## Next up (before coding)
-- [ ] **Architecture plan**: modules (ingest, classify/metadata, index, retrieve, router, access control, DB tools, calculator, answer writer, voice), data flow, build order by points/hour. Record the main choices in DECISIONS.md
+- [x] **Architecture plan** (approved 18 Dec, docs/superpowers/specs/2026-12-18-ask-assistant-design.md): modules (ingest, classify/metadata, index, retrieve, router, access control, DB tools, calculator, answer writer, voice), data flow, build order by points/hour. Record the main choices in DECISIONS.md
 - [x] Gold transcript of `helpline_recording_0412.wav` saved to `eval/gold/` (call date 9 Dec confirmed, E5 = 23 Dec)
 - [ ] App transcribes WAVs itself at ingestion (Groq Whisper or local `faster-whisper`, cached by file hash); measure it against the gold transcript in EVALUATION.md
 - [ ] Add python-docx, openpyxl, cryptography, pillow (and anything new) to `app/requirements.txt`
