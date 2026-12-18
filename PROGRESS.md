@@ -13,13 +13,13 @@ Status: `todo` · `wip` · `pass` · `fail`. Points in brackets. Total 114 (110 
 - [x] Keys: Groq, OpenRouter in `app/.env`. Gemini: not yet (optional, useful as vision model)
 - [x] Ollama available locally: `llama3.2` (3B, bulk eval / fallback), `embeddinggemma` (local embeddings), `deepseek-r1:1.5b`, `phonon` (speech), `gemma4:cloud` (remote 31B via ollama.com, not offline)
 - [x] Baseline run of the starter scored and logged in EVALUATION.md (8/110)
-- [ ] Fix LLM fallback: 13/53 baseline replies empty ("No model is configured"); treat empty content as a failure and fall through
+- [x] LLM fallback fixed: empty/invalid reply falls through; gpt-oss uses low reasoning effort (the cause of empty replies)
 - [ ] Skeleton deployed to Cloud Run (target ~midnight)
 
 ## Build tasks
 Status lives here only. How to build each task: [the plan](docs/superpowers/plans/2026-12-18-ask-assistant.md) (reference, its checkboxes are not ticked). Facts about the data: [docs/DATA_AUDIT.md](docs/DATA_AUDIT.md).
 
-- [ ] 1. Config, LLM fallback (empty reply = failure), contract tests, requirements, **deploy skeleton**
+- [x] 1. Config, LLM fallback (empty reply = failure), contract tests, requirements — **deploy still pending (gcloud)**
 - [ ] 2. Ingestion by format, Tesseract OCR (image beats a noisy text layer), cache
 - [ ] 3. Classify, clause chunks, BM25, KB
 - [ ] 4. Read-only DB helpers
