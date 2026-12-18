@@ -25,6 +25,30 @@ def money(s):
     return int(s.replace(",", "").replace(" ", "")) if s else None
 
 
+def parse_schedule_a(lines):
+    """Rates by part group and metal bands (max_months, pct) from a depreciation table, in any of its phrasings:
+    'Exceeding 1 year, not exceeding 2 years 10%', 'Metal parts, 1 to 2 years 10%', 'above 10 years 50%'."""
+    rates, bands = {}, []
+    for line in lines:
+        pct = re.search(r"(\d+)%|\bNil\b", line)
+        if not pct:
+            continue
+        p = int(pct.group(1)) if pct.group(1) else 0
+        low = line.lower()
+        spans = re.findall(r"(\d+)\s*(months?|years?)", low)
+        if spans and ("metal" in low or "exceeding" in low or " to " in low or "above" in low):
+            open_end = "above" in low or ("exceeding" in low and "not exceeding" not in low)
+            bands.append((INF if open_end else _months(int(spans[-1][0]), spans[-1][1]), p))
+            continue
+        for key, words in {"plastic": ["plastic"], "rubber": ["rubber"], "nylon": ["nylon"], "tyre": ["tyre"],
+                           "tube": ["tube"], "battery": ["batter"], "fibreglass": ["fibreglass", "fiberglass"]}.items():
+            if any(x in low for x in words):
+                rates[key] = p
+        if "glass" in low and "fibre" not in low and "fiber" not in low:
+            rates["glass"] = p
+    return rates, sorted(bands)
+
+
 @dataclass
 class Wording:
     version: int
@@ -65,6 +89,8 @@ class Rules:
         self._circulars()
         self._garages()
         self._grievance()
+        self._addenda()
+        self._parts()
 
     # ---------- helpers ----------
     def _docs(self, doc_type, statuses=("in_force",)):
@@ -96,24 +122,7 @@ class Rules:
                 w.intimation = f[2].group(1)
             if f := self._chunk(name, r"^C4A\b.*?(?:up to ₹\s*([\d,]+)|in full)"):
                 w.c4a_cap = money(f[2].group(1))
-            for line in self._lines(name, "Schedule A"):
-                pct = re.search(r"(\d+)%|\bNil\b", line)
-                if not pct:
-                    continue
-                p = int(pct.group(1)) if pct.group(1) else 0
-                low = line.lower()
-                if "exceeding" in low:
-                    um = re.search(r"not exceeding (\d+) (months?|years?)", low)
-                    w.metal_bands.append((_months(int(um.group(1)), um.group(2)) if um else INF, p))
-                    continue
-                for key, words in {"plastic": ["plastic"], "rubber": ["rubber"], "nylon": ["nylon"],
-                                   "tyre": ["tyre"], "tube": ["tube"], "battery": ["batter"],
-                                   "fibreglass": ["fibreglass", "fiberglass"]}.items():
-                    if any(x in low for x in words):
-                        w.rates[key] = p
-                if "glass" in low and "fibre" not in low and "fiber" not in low:
-                    w.rates["glass"] = p
-            w.metal_bands.sort()
+            w.rates, w.metal_bands = parse_schedule_a(self._lines(name, "Schedule A"))
             for line in self._lines(name, "Schedule B"):
                 m2 = re.search(r"(up to and including|above)\s+([\d,]+)\s*cc\s+₹\s*([\d,]+)", norm(line), re.I)
                 if m2:
@@ -134,18 +143,20 @@ class Rules:
         self.addons, self.addon_file = {}, None
         for name in self._docs("addon_wording"):
             self.addon_file = name
-            code, clauses = None, {}
+            code, clauses, names = None, {}, {}
             for c in self.by_file[name]:
                 for line in c.text.splitlines():
-                    if m := re.search(r"\(code (\w+)\)", line):
-                        code = m.group(1)
+                    if m := re.search(r"(.*?)\s*add-on \(code (\w+)\)", line):
+                        code = m.group(2)
+                        names[code] = m.group(1).strip()
                 if c.locator.startswith("clause") and code:
                     clauses.setdefault(code, {})[c.locator.split()[-1]] = norm(c.text)
-                    if m := re.search(r"\(code (\w+)\)", c.text):  # the next heading closes this chunk
-                        code = m.group(1)
+                    if m := re.search(r"([^\n]*?)\s*add-on \(code (\w+)\)", c.text):  # the next heading closes this chunk
+                        code = m.group(2)
+                        names[code] = m.group(1).strip()
             for code, cl in clauses.items():
                 text = " ".join(cl.values())
-                a = {"clauses": cl, "file": name, "cap": None}
+                a = {"clauses": cl, "file": name, "cap": None, "name": names.get(code, code)}
                 if m := re.search(r"first (\w+) own-damage claims", text):
                     a["max_claims"] = WORDS.get(m.group(1), None) or int(m.group(1))
                 if m := re.search(r"not more than (\d+) years old", text):
@@ -435,3 +446,33 @@ class Rules:
     def complaint_deadline(self, raised):
         days, src = self.resolve_days
         return raised + timedelta(days=days), [src]
+
+    # ---------- rate addenda (future Schedule A) and the part -> material table ----------
+    def _addenda(self):
+        self.addenda = []
+        for name in self._docs("rate_addendum"):
+            lines = [l for c in self.by_file.get(name, []) for l in c.text.splitlines()]
+            rates, bands = parse_schedule_a(lines)
+            if rates:
+                loc = next((c.locator for c in self.by_file[name] if "%" in c.text), "table")
+                self.addenda.append({"file": name, "from": self.meta[name]["effective_from"], "rates": rates,
+                                     "metal_bands": bands, "src": f"{name}, {loc}"})
+
+    def _parts(self):
+        self.part_material, self.parts_src = {}, None
+        known = {"plastic", "metal", "fibreglass", "glass", "rubber", "tyre", "battery", "consumable", "nylon", "tube"}
+        for c in self.by_file.get(self.manual, []) if self.manual else []:
+            for line in c.text.splitlines():
+                words = line.strip().split()
+                if len(words) >= 2 and words[-1].lower() in known and not re.search(r"\d", line):
+                    self.part_material[" ".join(words[:-1]).lower()] = words[-1].lower()
+                    self.parts_src = f"{self.manual}, {c.locator}"
+
+    def schedule_for(self, start):
+        """(rates, metal_bands, source) for a policy starting on start: an approved addendum in effect, else the
+        governing wording's Schedule A."""
+        for a in sorted(self.addenda, key=lambda a: a["from"] or date.min, reverse=True):
+            if a["from"] and a["from"] <= start:
+                return a["rates"], a["metal_bands"], a["src"]
+        w = self.wording_for(start)
+        return w.rates, w.metal_bands, w.src("Schedule A")

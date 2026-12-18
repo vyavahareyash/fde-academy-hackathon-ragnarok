@@ -324,6 +324,61 @@ def h_period_rule(slots, user, kb, ctx):
                   w.intimation, [w.src("clause F1")] + (["database: policies"] if pol else []))
 
 
+ZD_WORDS = r"nil[ -]?dep|zero[ -]?dep|\bzd\b"
+
+
+def h_depreciation_rate(slots, user, kb, ctx):
+    q, R = ctx["question"].lower(), kb.rules
+    mat = part = None
+    for name, m in sorted(R.part_material.items(), key=lambda x: -len(x[0])):
+        if name in q:
+            part, mat = name, m
+            break
+    if not mat:
+        for m in ("fibreglass", "fiberglass", "plastic", "rubber", "nylon", "glass", "tyre", "tube", "battery", "metal"):
+            if re.search(rf"\b{m}", q):
+                mat = "fibreglass" if m == "fiberglass" else m
+                break
+    if not mat or mat == "metal":
+        return h_rule_lookup(slots, user, kb, ctx)
+    start = slots.get("date", config.TODAY)
+    rates, _, src = R.schedule_for(start)
+    rate = rates.get(mat)
+    srcs = [src] + ([R.parts_src] if part and R.parts_src else [])
+    what = f"{part} ({mat})" if part else mat
+    basis = f"for a policy starting {start.day} {start:%B %Y}" if start != config.TODAY else "under the wording in force today"
+    yes_no = re.match(r"\s*(does|do|is|will|can|are)\b", q) and re.search(r"remove|waive|cover|apply|exclude", q)
+    if re.search(ZD_WORDS, q) and "ZD" in R.addons:
+        excluded = mat in R.addons["ZD"].get("excluded", [])
+        if excluded:
+            n2 = R.addon_clause("ZD", r"not covered by this add-on")
+            text = (f"No. Nil Depreciation does not remove depreciation on {what}: clause N2 keeps tyres, tubes and "
+                    f"batteries depreciated at the Schedule A rate, which is {rate}%.")
+            return Result(text, "no" if yes_no else f"{rate}%", [n2] + srcs)
+        n1, n3 = R.addon_clause("ZD", r"not deduct depreciation"), R.addon_clause("ZD", r"first \w+ own-damage")
+        text = (f"With Nil Depreciation, no depreciation is deducted on {what} (clause N1), for the first claims in a "
+                f"policy year as clause N3 allows; without it the rate is {rate}%.")
+        return Result(text, "yes" if yes_no else "0%", [x for x in (n1, n3) if x] + srcs)
+    shown = "nil" if rate == 0 else f"{rate}%"
+    return Result(f"Depreciation on {what} {basis} is {shown} ({src}).", f"{rate}%", srcs)
+
+
+def h_addon_cap(slots, user, kb, ctx):
+    q, R = ctx["question"].lower(), kb.rules
+    code = next((c for c, a in R.addons.items() if a.get("name") and a["name"].split()[0].lower() in q), None)
+    if not code:
+        return h_rule_lookup(slots, user, kb, ctx)
+    a = R.addons[code]
+    clauses = [f"{a['file']}, clause {k}" for k in a["clauses"]]
+    if a["cap"] is None:
+        manual = next((f"{kb.rules.manual}, {c.locator}" for c in kb.rules.by_file.get(kb.rules.manual, [])
+                       if a["name"].lower() in c.text.lower() and "₹" in c.text and c.locator.startswith("section")), None)
+        note = (f" The manual ({manual}) mentions a limit, but the add-on wording governs where they differ "
+                "(manual 2.1).") if manual else ""
+        return Result(f"No. The {a['name']} add-on wording sets no rupee cap.{note}", "no", clauses + ([manual] if manual else []))
+    return Result(f"Yes. The {a['name']} add-on is capped at {fmt_amount(a['cap'])}.", "yes", clauses)
+
+
 HANDLERS = {
     "clarify": h_clarify, "claim_status": h_claim_status, "count_claims": h_count_claims,
     "claim_field": h_claim_field, "action_request": h_action, "out_of_scope": h_out_of_scope,
@@ -331,6 +386,7 @@ HANDLERS = {
     "intimation_on_time": h_intimation, "survey_type": h_survey_type, "complaint_deadline": h_complaint_deadline,
     "garage_cashless": h_garage_cashless, "labour_rate": h_labour_rate, "towing": h_towing,
     "photo_limit": h_photo_limit, "consumables": h_consumables, "period_rule": h_period_rule,
+    "depreciation_rate": h_depreciation_rate, "addon_cap": h_addon_cap,
 }
 
 
