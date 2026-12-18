@@ -30,7 +30,7 @@ Status lives here only. How to build each task: [the plan](docs/superpowers/plan
 - [x] 9. Rule handlers → B3, E1b, A1, D1, D4, D7, E10, F1, F3, F6, F7
 - [x] 10. Retrieval (BM25 + authority prior + abbreviations + rules-only filter), rule_lookup, other-insurer check → A2–A4, D2, D3, F2, F4, F5. Embeddings deferred (Decision 8); recall eval still to write
 - [x] 11. Vision (qwen3.8-27b) for photos, Whisper for audio (cached, committed), SIU role gate, unreadable fax → D8, E2–E9, E11
-- [ ] 12. Voice page → D9
+- [x] 12. Voice page → D9
 - [ ] 13. Live scorecard, DECISIONS, EVALUATION, README, video
 
 ## Scenario status (points)

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LaneSure claims desk · voice</title>
+<style>
+  :root { --ink: #1d2330; --muted: #5d6677; --line: #d9dde5; --accent: #0f5c4d; --bg: #f6f5f1; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  .who { display: flex; gap: 12px; margin-bottom: 16px; }
+  label { font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  select, input, textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .ask { display: flex; gap: 10px; align-items: stretch; }
+  textarea { flex: 1; min-height: 64px; resize: vertical; }
+  button { font: inherit; border: 0; border-radius: 6px; padding: 0 18px; cursor: pointer; background: var(--accent); color: #fff; }
+  button.mic { width: 64px; font-size: 26px; padding: 0; }
+  button.mic.on { background: #b3261e; }
+  button:focus-visible, textarea:focus-visible { outline: 3px solid #8cc7b9; outline-offset: 2px; }
+  #status { color: var(--muted); font-size: 14px; min-height: 21px; margin: 8px 0 20px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; }
+  .card[hidden] { display: none; }
+  .value { font-size: 15px; color: var(--muted); margin-top: 12px; }
+  .value b { color: var(--ink); }
+  .refused { border-left: 4px solid #b3261e; }
+  h2 { font-size: 14px; text-transform: none; color: var(--muted); margin: 16px 0 6px; font-weight: 600; }
+  ul { margin: 0; padding-left: 18px; }
+  li { font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>LaneSure claims desk</h1>
+  <p class="sub">Ask out loud. The answer is read back, and its sources stay on screen.</p>
+
+  <div class="who">
+    <label>Role
+      <select id="role">
+        <option value="claims_executive">Claims executive</option>
+        <option value="claims_manager">Claims manager</option>
+        <option value="customer">Customer</option>
+      </select>
+    </label>
+    <label>User ID <input id="uid" value="ST-003" size="10"></label>
+  </div>
+
+  <div class="ask">
+    <button class="mic" id="mic" aria-label="Speak your question" title="Speak your question">🎤</button>
+    <textarea id="q" placeholder="Hold a question in mind, press the microphone and speak, or type here and press Enter"></textarea>
+    <button id="send">Ask</button>
+  </div>
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <section class="card" id="out" hidden aria-live="polite">
+    <div id="answer"></div>
+    <div class="value" id="value"></div>
+    <h2>Sources</h2>
+    <ul id="sources"></ul>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const conv = "voice-" + Math.random().toString(36).slice(2, 10);
+const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+
+$("role").onchange = () => { $("uid").value = { claims_executive: "ST-003", claims_manager: "ST-031", customer: "CU-10625" }[$("role").value]; };
+
+if (Rec) {
+  rec = new Rec();
+  rec.lang = "en-IN";
+  rec.interimResults = true;
+  rec.onresult = (e) => { $("q").value = Array.from(e.results).map(r => r[0].transcript).join(" "); };
+  rec.onend = () => { $("mic").classList.remove("on"); if ($("q").value.trim()) ask(); };
+  rec.onerror = (e) => { $("status").textContent = "Microphone: " + e.error; };
+} else {
+  $("mic").disabled = true;
+  $("status").textContent = "This browser has no speech recognition; type the question instead (Chrome supports it).";
+}
+
+$("mic").onclick = () => {
+  if (!rec) return;
+  speechSynthesis.cancel();
+  $("q").value = "";
+  $("mic").classList.add("on");
+  $("status").textContent = "Listening…";
+  rec.start();
+};
+$("send").onclick = () => ask();
+$("q").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(); } };
+
+async function ask() {
+  const question = $("q").value.trim();
+  if (!question) return;
+  $("status").textContent = "Asking…";
+  try {
+    const r = await fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, user: { id: $("uid").value.trim(), role: $("role").value }, conversation_id: conv }) });
+    const j = await r.json();
+    show(j);
+    speak(j.answer);
+    $("status").textContent = j.refused ? "Declined." : "";
+  } catch (err) {
+    $("status").textContent = "Could not reach the assistant: " + err;
+  }
+}
+
+function show(j) {
+  $("out").hidden = false;
+  $("out").classList.toggle("refused", !!j.refused);
+  $("answer").textContent = j.answer;
+  $("value").innerHTML = "";
+  if (j.value !== null && j.value !== undefined) {
+    const b = document.createElement("b"); b.textContent = j.value;
+    $("value").append("Short answer: ", b);
+  }
+  $("sources").replaceChildren(...(j.sources.length ? j.sources : ["(none)"]).map(s => {
+    const li = document.createElement("li"); li.textContent = s; return li; }));
+}
+
+function speak(text) {
+  speechSynthesis.cancel();
+  // read rupee amounts and clause codes the way a person would
+  const said = text.replace(/₹/g, " rupees ").replace(/\bCL-(\d{2})-(\d+)/g, "claim $2").replace(/_/g, " ");
+  const u = new SpeechSynthesisUtterance(said);
+  u.lang = "en-IN";
+  speechSynthesis.speak(u);
+}
+</script>
+</body>
+</html>

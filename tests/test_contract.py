@@ -6,3 +6,9 @@ def test_shape(client, questions):
     assert set(body) == {"answer", "value", "sources", "refused"}
     assert isinstance(body["sources"], list)
     assert body["refused"] is False
+
+
+def test_voice_page(client):
+    r = client.get("/voice")
+    assert r.status_code == 200 and "text/html" in r.headers["content-type"]
+    assert "SpeechRecognition" in r.text and "speechSynthesis" in r.text and "/ask" in r.text
