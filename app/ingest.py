@@ -273,7 +273,8 @@ def _read_text(doc, raw):
             pass
     doc.text, doc.pages = text, [text]
     doc.read_method = f"text {enc}"
-    if enc == "utf-8-replace":  # not text at all (binary with an unknown format)
+    printable = sum(ch.isprintable() or ch in "\r\n\t" for ch in text) / max(len(text), 1)
+    if enc == "utf-8-replace" or printable < 0.95:  # not text at all (binary with an unknown format)
         doc.read_status, doc.text, doc.pages = "unreadable", "", []
 
 
@@ -322,8 +323,8 @@ def read_file(path, root):
     return doc
 
 
-_PW_QUOTED = re.compile(r"[“\"'‘]([^”\"'’\s]{4,64})[”\"'’]")
-_PW_PLAIN = re.compile(r"(?i)password\s*(?:is|:|=)\s*([^\s\"“”'.,;]{4,64})")
+_PW_QUOTED = re.compile(r"[“\"'‘]([^”\"'’\s]{6,64})[”\"'’]")
+_PW_PLAIN = re.compile(r"(?i)password\s*(?:is\b|:|=)\s*([^\s\"“”'.,;]{6,64})")
 
 
 def _find_secrets(docs):

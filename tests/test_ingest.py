@@ -53,6 +53,11 @@ def test_encrypted_decrypts(docs):
         assert not any(s in d.text for s in secrets), d.name
 
 
+def test_redaction_is_narrow(docs):
+    assert "Issued 1 August 2026" in docs["05_Surveyor_Guidelines.pdf"].text
+    assert all(len(s) >= 6 for s in ingest.secrets())
+
+
 def test_damaged_is_unreadable(docs):
     assert docs["22_Garage_Audit_G-114_Nov2026.pdf"].read_status == "unreadable"
 

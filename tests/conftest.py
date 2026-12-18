@@ -29,3 +29,9 @@ def questions():
 @pytest.fixture(scope="session")
 def keys():
     return _load("key.jsonl")
+
+
+@pytest.fixture(scope="session")
+def kb():
+    import kb as kb_module
+    return kb_module.get()
