@@ -97,7 +97,7 @@ The details are in [EVALUATION.md](EVALUATION.md), the product brief and busines
   - Groq `openai/gpt-oss-20b` for routing and phrasing, with OpenRouter `google/gemma-4-31b-it:free` as fallback (and local Ollama `qwen3:4b` during development).
   - Groq `qwen/qwen3.8-27b` for vision.
   - Groq `whisper-large-v3-turbo` for transcription.
-- **Cloud:** AWS Lightsail container service (ap-southeast-2, 2 GB), from the Dockerfile.
+- **Cloud:** AWS Lightsail container service (ap-southeast-2, 2 GB), from the Dockerfile. How to redeploy and change keys: [docs/DEPLOY.md](docs/DEPLOY.md).
 - **AI coding tools:** Claude Code.
 
 ---
