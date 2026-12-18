@@ -3,6 +3,7 @@ import config
 from chunk import chunk_doc
 from classify import classify_all
 from index import Index
+from rules import Rules
 from db import DB
 from ingest import load_all
 
@@ -15,8 +16,8 @@ class KB:
         self.meta = classify_all(self.docs.values())
         self.chunks = [c for d in self.docs.values() for c in chunk_doc(d, self.meta[d.name])]
         self.index = Index(self.chunks)
-        self.rules = None
         self.db = DB.find(data_dir)
+        self.rules = Rules(self)
 
 
 def get():

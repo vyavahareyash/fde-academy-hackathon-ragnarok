@@ -25,13 +25,13 @@ NOISE = {"notice", "it_log", "readme"}
 
 # (doc_type, pattern over the first ~600 characters); first match wins
 HEAD_TYPES = [
+    ("circular", r"Circular\s+LS/CL/"),
+    ("memo", r"\bMemo\s+[A-Z]+-?\d"),
     ("addon_wording", r"Add-on wording|Add-on Covers"),
     ("wording", r"Policy wording|Policy Wording"),
     ("manual", r"Claims Manual"),
     ("sop", r"Standard Operating Procedure"),
     ("guideline", r"\bGuideline"),
-    ("circular", r"Circular\s+LS/CL/"),
-    ("memo", r"\bMemo\s+[A-Z]+-?\d"),
     ("bulletin", r"Weekly Bulletin"),
     ("grievance_policy", r"Grievance Redressal"),
     ("rate_addendum", r"Rate Card Addendum"),
