@@ -2,7 +2,7 @@
 
 Status: `todo` · `wip` · `pass` · `fail`. Points in brackets. Total 114 (110 scored by the script, plus D9 from the video).
 
-**Current score:** 110 / 110 local, 108 / 110 live (19 Dec) · **Live URL:** https://ragnarok.533bc4bx10x1e.ap-southeast-2.cs.amazonlightsail.com · **Last deploy:** 19 Dec, AWS Lightsail (ap-southeast-2), image :ragnarok.app.19 from f60ff15 · **Unseen:** 128–130 / 167 with models (local, model router; not yet deployed)
+**Current score:** 110 / 110 local, 108 / 110 live (19 Dec) · **Live URL:** https://ragnarok.533bc4bx10x1e.ap-southeast-2.cs.amazonlightsail.com · **Last deploy:** 19 Dec, AWS Lightsail (ap-southeast-2), image :ragnarok.app.19 from f60ff15 · **Unseen:** 134 / 167 with models (local, model router; not yet deployed)
 
 ## Setup (before midnight)
 - [x] Local git repo on `main`, initial commit
@@ -144,7 +144,7 @@ Status lives here only. How to build each task: [the plan](docs/superpowers/plan
 Newest first. What we learned about the data, the rules, or adversarial content.
 
 - 2026-12-19 · **Why the unseen set fails (no model, 71/167, 36 scenarios).** Seven causes, not 36 bugs:
-  - **Fixed causes 1–3 (model router, standalone follow-ups, answers from stated facts): unseen 97 → 128–130/167, known 110/110 (Decision 12). Next: causes 4 (version by date in every lookup), 5 (fail safe), 7 (handler bugs).**
+  - **Fixed causes 1–4: unseen 97 → 134/167, known 110/110 (Decision 12; lookups now filter to the version in force on the policy start). Next: 5 (fail safe), 7 (handler bugs); U39 needs vision on low-confidence scans (circular 33 OCR loses ₹75,000).**
   1. Keyword router misses reworded intents and falls to a lookup that quotes the top chunk (U19, U31, U57–U59, U44).
   2. Follow-ups don't carry the intent or the last amount (U13b, U35b, U42b, U52b).
   3. Handlers need a claim record, so questions that give the facts get "Which claim?" (U55, U56, U64).

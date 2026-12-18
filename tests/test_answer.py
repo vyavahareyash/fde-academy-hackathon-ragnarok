@@ -269,3 +269,16 @@ def test_lookup_cites_the_highest_ranking_passage_with_the_answer(client, monkey
     monkeypatch.setattr(llm, "chat", chat)
     r = ask(client, "I have lost my RC book. What can I give LaneSure instead for my claim?", "CU-10020", "customer")
     assert any("Motor_Claims_Manual" in s and "3.4" in s for s in r["sources"]), r["sources"]
+
+
+def test_lookup_reads_the_wording_in_force_on_the_policy_start(client):
+    r = ask(client, "What compulsory deductible applies to a 1,598 cc car on a policy that started on 12 July 2026?",
+            "ST-003", "claims_executive")
+    wordings = [s for s in r["sources"] if "Policy_Wording" in s]
+    assert wordings and all("_v3" in s for s in wordings), r["sources"]
+
+
+def test_a_loss_date_does_not_pick_the_wording(client):
+    r = ask(client, "What compulsory deductible applies to a 1,598 cc car? The accident was on 12 July 2026.",
+            "ST-003", "claims_executive")
+    assert not any("_v3" in s for s in r["sources"]), r["sources"]

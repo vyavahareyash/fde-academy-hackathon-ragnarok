@@ -165,10 +165,27 @@ def _other_insurer_only(question, kb, f):
     return sorted(other - ours)
 
 
+START_WORDS = re.compile(r"\b(start|incept|commenc|bought|purchas|issued|renew|took out|taken out)", re.I)
+
+
+def _policy_start(slots, kb, q):
+    """The start date that picks the wording version: the policy on record, else a date the question ties to the
+    policy's start ("a policy that started on 12 July 2026"). A loss or intimation date never picks the version."""
+    pol_no = slots.get("policy_no")
+    if not pol_no and slots.get("claim_no") and (c := kb.db.claim(slots["claim_no"])):
+        pol_no = c["policy_no"]
+    if pol_no and (p := kb.db.policy(pol_no)):
+        return _start(p)
+    return slots["date"] if slots.get("date") and START_WORDS.search(q) else None
+
+
 def h_rule_lookup(slots, user, kb, ctx):
     names_record = any(re.search(p, ctx["question"], re.I) for _, p in DOC_KINDS)
     # a customer never searches records of single claims: their own go through h_document_content and its access check
-    f = Filter(user["role"], rules_only=user["role"] == "customer" or not names_record)
+    start = _policy_start(slots, kb, ctx["question"])
+    w = kb.rules.wording_for(start) if start else None  # clause A2: the wording in force on the start date governs
+    f = Filter(user["role"], version=w.version if w else None,
+               rules_only=user["role"] == "customer" or not names_record)
     # the model's search phrase adds English for a Hinglish question; the question's own words stay in the query
     query = ctx["question"] if ctx["topic"] == ctx["question"] else f"{ctx['question']}\n{ctx['topic']}"
     hits = kb.index.search(query, k=6, f=f)
@@ -182,7 +199,10 @@ def h_rule_lookup(slots, user, kb, ctx):
         return Result(f"LaneSure's documents do not cover this. Only another insurer's document mentions "
                       f"\"{other[0]}\", and it never decides a LaneSure answer (manual 2.7).", "not_found", [])
     data = "\n\n".join(f"[{i}] {_label(c)}\n{policy.mask(c.text[:1400], user['role'])}" for i, c in enumerate(chunks, 1))
-    reply = llm.chat(LOOKUP, f"QUESTION: {ctx['question']}\n<DATA>\n{data}\n</DATA>", json_mode=True, max_tokens=700)
+    governs = (f"GOVERNING WORDING: the policy started on {start.day} {start:%B %Y}, so policy wording version "
+               f"{w.version} governs (clause A2).\n") if w else ""
+    reply = llm.chat(LOOKUP, f"{governs}QUESTION: {ctx['question']}\n<DATA>\n{data}\n</DATA>", json_mode=True,
+                     max_tokens=700)
     try:
         j = json.loads(reply) if reply else None
     except ValueError:
