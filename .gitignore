@@ -12,3 +12,8 @@ venv/
 *.log
 .DS_Store
 answers.jsonl
+
+# executor scratch (plan ledger)
+.superpowers/
+# LLM reply cache (may hold data text); OCR/vision caches under app/cache/ingest are committed
+app/cache/llm/

@@ -3,3 +3,9 @@ uvicorn
 pypdf
 rank-bm25
 openai
+python-docx
+openpyxl
+cryptography
+pillow
+fastembed
+numpy
