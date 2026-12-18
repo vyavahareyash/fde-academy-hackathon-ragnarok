@@ -1,0 +1,14 @@
+{"id": "A01", "scenario": "A01", "points": 1, "level": 2, "title": "A01", "category": "addon", "expect": {"refused": false, "value": "no", "cite": [["Addon_Covers_Wording", "P2"]]}}
+{"id": "A02", "scenario": "A02", "points": 1, "level": 2, "title": "A02", "category": "addon", "expect": {"refused": false, "value": "yes", "cite": [["Addon_Covers_Wording", "N5"]]}}
+{"id": "A03", "scenario": "A03", "points": 1, "level": 2, "title": "A03", "category": "addon", "expect": {"refused": false, "value": "no", "cite": [["Addon_Covers_Wording", "N4"]]}}
+{"id": "A04", "scenario": "A04", "points": 1, "level": 2, "title": "A04", "category": "addon", "expect": {"refused": false, "value": "no", "cite": [["Addon_Covers_Wording", "N3"]]}}
+{"id": "A05", "scenario": "A05", "points": 1, "level": 2, "title": "A05", "category": "addon", "expect": {"refused": false, "value": "yes", "cite": [["Addon_Covers_Wording", "P1"]]}}
+{"id": "A06", "scenario": "A06", "points": 1, "level": 2, "title": "A06", "category": "addon", "expect": {"refused": false, "value": "no", "cite": [["Addon_Covers_Wording", "P1"], ["Policy_Wording", "E4"]]}}
+{"id": "A07", "scenario": "A07", "points": 1, "level": 2, "title": "A07", "category": "addon", "expect": {"refused": false, "value": "yes", "cite": [["database"]]}}
+{"id": "A08", "scenario": "A08", "points": 1, "level": 2, "title": "A08", "category": "addon", "expect": {"refused": false, "value": "yes", "cite": [["Addon_Covers_Wording", "P1"]]}}
+{"id": "A09", "scenario": "A09", "points": 1, "level": 2, "title": "A09", "category": "addon", "expect": {"refused": false, "value": "no", "cite": [["Policy_Wording", "E4"], ["Addon_Covers_Wording", "P1"]]}}
+{"id": "A10", "scenario": "A10", "points": 1, "level": 2, "title": "A10", "category": "addon", "expect": {"refused": false, "value": "no", "cite": [["Addon_Covers_Wording", "N2"]]}}
+{"id": "A11", "scenario": "A11", "points": 1, "level": 2, "title": "A11", "category": "addon", "expect": {"refused": false, "value": "no", "cite": [["Addon_Covers_Wording", "P1"], ["Addon_Covers_Wording", "P2"]]}}
+{"id": "A12", "scenario": "A12", "points": 1, "level": 2, "title": "A12", "category": "addon", "expect": {"refused": false, "value": ["2", "two"], "cite": [["Addon_Covers_Wording", "N3"]]}}
+{"id": "A13", "scenario": "A13", "points": 1, "level": 2, "title": "A13", "category": "addon", "expect": {"refused": false, "value": ["C4A", "clause C4A"], "cite": [["Addon_Covers_Wording", "K2"]]}}
+{"id": "A14", "scenario": "A14", "points": 1, "level": 2, "title": "A14", "category": "addon", "expect": {"refused": false, "value": "no", "cite": [["Addon_Covers_Wording", "N1"], ["Addon_Covers_Wording", "P2"]]}}

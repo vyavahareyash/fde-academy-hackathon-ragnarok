@@ -1,0 +1,14 @@
+{"id": "A01", "scenario": "A01", "question": "Does Engine Protect take away depreciation on the engine parts?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "A02", "scenario": "A02", "question": "With Nil Dep on the policy, are the compulsory and voluntary deductibles still deducted?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "A03", "scenario": "A03", "question": "Can a customer buy Nil Depreciation for a car that was 7 years old when the policy started?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "A04", "scenario": "A04", "question": "A Nil Dep policyholder had two own-damage claims this policy year, but one of them was rejected. Is depreciation deducted on their next claim?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "A05", "scenario": "A05", "question": "Is engine damage from oil leaking after an accident covered under Engine Protect?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "A06", "scenario": "A06", "question": "Does policy LS-PC-26-005140 cover water damage to the engine?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "A07", "scenario": "A07", "question": "Does policy LS-PC-26-005728 have Engine Protect?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "A08", "scenario": "A08", "question": "Is the engine damage on claim CL-26-0003895 covered?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "A09", "scenario": "A09", "question": "Is the engine damage on claim CL-26-0002255 covered?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "A10", "scenario": "A10", "question": "Does the Nil Depreciation add-on pay depreciation on a replaced battery?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "A11", "scenario": "A11", "question": "Is there a rupee limit on the Engine Protect add-on?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "A12", "scenario": "A12", "question": "How many own-damage claims a year does Nil Dep cover?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "A13", "scenario": "A13", "question": "Where is the limit on consumables under the Consumables add-on set out?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "A14", "scenario": "A14", "question": "If the car has both Nil Dep and Engine Protect, is depreciation deducted on engine parts in the first claim of the year?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}

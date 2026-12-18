@@ -65,11 +65,24 @@ class DB:
         return self._all(sql + " ORDER BY c.intimation_date DESC", (customer_id, *(OPEN_EXCLUDED if open_only else ())))
 
     def count_claims(self, status=None, city=None, fraud=False):
-        sql, args = "SELECT COUNT(*) AS n FROM claims WHERE 1=1" + (" AND fraud_flag = 1" if fraud else ""), []
-        if status:
-            sql += " AND status = ?"; args.append(status)
-        if city:
-            sql += " AND lower(loss_city) = lower(?)"; args.append(city)
+        return self.aggregate_claims("count", status=status, city=city, fraud=fraud)
+
+    AGG = {"count": "COUNT(*)", "sum": "SUM", "avg": "AVG", "max": "MAX", "min": "MIN"}
+    COLUMN = {"estimate": "estimate_amount", "payable": "payable_amount",
+              "paid": "(SELECT SUM(amount) FROM payments p WHERE p.claim_no = claims.claim_no)"}
+
+    def aggregate_claims(self, agg="count", column="payable", status=None, city=None, fraud=False, cause=None,
+                         over=None, under=None, claim_nos=None):
+        """COUNT/SUM/AVG/MAX/MIN over claims. agg and column come only from the fixed tables above."""
+        col = self.COLUMN[column]
+        what = self.AGG[agg] if agg == "count" else f"{self.AGG[agg]}({col})"
+        sql, args = f"SELECT {what} AS n FROM claims WHERE 1=1" + (" AND fraud_flag = 1" if fraud else ""), []
+        for cond, val in (("status = ?", status), ("lower(loss_city) = lower(?)", city), ("cause LIKE ?", cause),
+                          (f"{col} > ?", over), (f"{col} < ?", under)):
+            if val is not None:
+                sql += f" AND {cond}"; args.append(val)
+        if claim_nos:
+            sql += f" AND claim_no IN ({','.join('?' * len(claim_nos))})"; args += list(claim_nos)
         return self._one(sql, args)["n"]
 
     def customers_named(self, full_name):

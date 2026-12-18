@@ -9,6 +9,7 @@ from datetime import date, timedelta
 from classify import DATE_RE, parse_date
 
 INF = math.inf
+DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "ten": 10}
 
 
@@ -172,15 +173,13 @@ class Rules:
             self.addon_file = name
             code, clauses, names = None, {}, {}
             for c in self.by_file[name]:
-                for line in c.text.splitlines():
-                    if m := re.search(r"(.*?)\s*add-on \(code (\w+)\)", line):
-                        code = m.group(2)
-                        names[code] = m.group(1).strip()
-                if c.locator.startswith("clause") and code:
-                    clauses.setdefault(code, {})[c.locator.split()[-1]] = norm(c.text)
-                    if m := re.search(r"([^\n]*?)\s*add-on \(code (\w+)\)", c.text):  # the next heading closes this chunk
-                        code = m.group(2)
-                        names[code] = m.group(1).strip()
+                head = re.search(r"([^\n]*?)\s*add-on \(code (\w+)\)", c.text)
+                if c.locator.startswith("clause") and code:  # a heading inside a clause chunk opens the NEXT add-on
+                    body = c.text[:head.start()] if head else c.text
+                    clauses.setdefault(code, {})[c.locator.split()[-1]] = norm(body)
+                for m in re.finditer(r"([^\n]*?)\s*add-on \(code (\w+)\)", c.text):
+                    code = m.group(2)
+                    names[code] = m.group(1).strip()
             for code, cl in clauses.items():
                 text = " ".join(cl.values())
                 a = {"clauses": cl, "file": name, "cap": None, "name": names.get(code, code)}
@@ -210,6 +209,7 @@ class Rules:
         f = self.manual
         self.regions, self.metro, self.night_window, self.odometer_refer_km = {}, set(), None, None
         self.towing_base, self.manual_src = None, {}
+        self.workdays, self.survey_assign = set(range(5)), None  # Monday to Friday until the manual defines it
         if not f:
             return
         for c in self.by_file[f]:
@@ -220,6 +220,13 @@ class Rules:
             if m := re.search(r"Metro City: Each of the following cities[^:]*: ([^.]+)\.", t):
                 self.metro = {x.strip() for x in re.split(r",\s*|\s+and\s+", m.group(1))}
                 self.manual_src["metro"] = f"{f}, {c.locator}"
+            if m := re.search(r"Working day: (\w+day) to (\w+day)", t):
+                self.workdays = set(range(DAYS.index(m.group(1).lower()), DAYS.index(m.group(2).lower()) + 1))
+                self.manual_src["working_day"] = f"{f}, {c.locator}"
+            if m := re.search(r"Surveys are assigned within (\w+) working days? of intimation in Metro Cities and "
+                              r"within (\w+) working days? elsewhere", t):
+                n = lambda w: WORDS.get(w.lower()) or int(w)
+                self.survey_assign = (n(m.group(1)), n(m.group(2)), f"{f}, {c.locator}")
             if m := re.search(r"Night-time loss: .*?between (\d+) ?PM and (\d+) ?AM", t):
                 self.night_window = (int(m.group(1)) + 12, int(m.group(2)))
                 self.manual_src["night"] = f"{f}, {c.locator}"
@@ -502,7 +509,7 @@ class Rules:
 
     # ---------- grievance policy (R2) ----------
     def _grievance(self):
-        self.resolve_days = None
+        self.resolve_days = self.ack_days = None
         for name in self._docs("grievance_policy"):
             if f := self._chunk(name, r"resolves it within (\d+) days"):
                 self.resolve_days = (int(f[2].group(1)), f"{name}, {f[0]}")
@@ -510,6 +517,16 @@ class Rules:
                 self.resolve_days = (int(f[2].group(1)), f"{name}, {f[0]}")
             else:
                 self.missing.add("grievance")
+            if f := self._chunk(name, r"acknowledg\w* \w+ grievance within (\w+) working days?"):
+                self.ack_days = (WORDS.get(f[2].group(1).lower()) or int(f[2].group(1)), f"{name}, {f[0]}")
+
+    def add_working_days(self, d, n):
+        """The date n working days after d (manual 1.29). shortcut: no public-holiday list is in the data, so
+        none is skipped; read one here when a holiday notice appears."""
+        while n > 0:
+            d += timedelta(days=1)
+            n -= d.weekday() in self.workdays
+        return d
 
     def complaint_deadline(self, raised):
         days, src = self.resolve_days

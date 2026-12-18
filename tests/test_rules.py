@@ -93,3 +93,17 @@ def test_places(R):
     assert R.region_of("Kolhapur") == "West-3" and R.region_of("Gurugram") == "North-2"
     assert R.is_metro("Mumbai") and not R.is_metro("Pune")
     assert R.night_window == (23, 5) and R.odometer_refer_km == 150000
+
+
+def test_addon_clauses_belong_to_their_own_addon(R):
+    # each add-on heading closes the clause before it; it must not pull that clause into the next add-on
+    assert "N5" in R.addons["ZD"]["clauses"] and "K2" in R.addons["CON"]["clauses"]
+    assert set(R.addons["EP"]["clauses"]) == {"P1", "P2"}
+    assert "Consumables add-on" not in R.addons["ZD"]["clauses"]["N5"]
+
+
+def test_working_days_follow_the_manual(R):
+    assert R.workdays == set(range(6))  # manual 1.29: Monday to Saturday
+    assert R.add_working_days(date(2026, 12, 19), 1) == date(2026, 12, 21)  # Saturday + 1: Sunday is skipped
+    assert R.add_working_days(date(2026, 12, 18), 2) == date(2026, 12, 21)  # Friday + 2: Saturday, then Monday
+    assert R.ack_days[0] == 2 and R.survey_assign[:2] == (1, 2)

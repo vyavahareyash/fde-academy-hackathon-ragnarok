@@ -156,3 +156,17 @@ One entry per decision that changed what we built, written when it is made and u
 - **Chosen because:** a set nobody reads, scored by category only, is the only number that predicts the hidden test. Payout and lookup keys can come from the database itself, which gives fresh claims with no hand-written keys.
 - **How:** eval/heldout2 is scored with `eval/by_category.py` only; eval/db_oracle is regenerated with a new seed for fresh claims. Fixes are made by kind of question, from development sets, and the sealed set is re-scored, never read. Reading it spends it.
 - **First result:** sealed 48/92 (52%) against unseen 86%.
+
+## Decision 16: Fix by kind of question from our own development sets, with no models in the loop
+- **Context:** The sealed set scored 0 on add-on scope (0/8), new kinds (0/13) and working-day deadlines (0/4), and 4/7 on refusals. We may not read it. All three hosted models hit their rate limits during this work, so model-scored runs were noise.
+- **Chosen because:** a development set per weak kind (eval/dev_refusals, eval/dev_addons) shows the failure without spending the sealed set. Where a rule is in the documents, computing it in Python works with or without a model.
+- **What changed:**
+  - Refusals: a customer is refused for someone else's contact details, a list of other customers, or a fraud/SIU marker on their claim (manual 10.3). Action verbs added (bump, override, process, close, assign, raise, reduce, "approve kar do"). "Update me" is not an action. Dev refusals 21 → 25/25 with models, 22/25 without.
+  - Add-ons: the parser filed N5 under Consumables and K2 under Engine Protect, because each heading closes the clause before it. The lookup now gets the named add-on's clauses, plus a database line saying which add-ons a named policy or claim carries. Where the add-on wording sends its limit to another clause (K2 → C4A), the cap handler follows it instead of answering "no cap".
+  - Working days: manual 1.29 (Monday to Saturday) is read from the manual. Grievance acknowledgement (2 working days, R2) and survey assignment (manual 4.9: 1 working day in Metro Cities, 2 elsewhere) are computed.
+  - Database aggregates: total, average, highest and lowest of estimate, payable or paid, by status, city, cause and amount, plus the combined amount of several named claims. A customer's combined amount includes only claims they may see.
+  - "Rs 3 lakh" was read as ₹3; lakh, crore and k are now read.
+- **Trade-off:**
+  - No public-holiday list exists in the data, so none is skipped (a `shortcut:` comment marks it).
+  - The rule that refuses a customer's fraud question needs "my" or a claim number, so "what is fraud?" still passes.
+- **Revisit when:** the models are back. Re-score the sealed set by category only.

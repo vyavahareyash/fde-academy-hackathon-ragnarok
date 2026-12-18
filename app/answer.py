@@ -71,6 +71,10 @@ def h_claim_status(slots, user, kb, ctx):
                   keep=[c["status"]])
 
 
+AGG_WORDS = [("avg", r"\baverage|\bmean\b|\bavg\b"), ("max", r"\bhighest|\blargest|\bbiggest|\bmaximum"),
+             ("min", r"\blowest|\bsmallest|\bminimum"), ("sum", r"\btotal\b|\bsum\b|combined|altogether|in all\b")]
+
+
 def h_count_claims(slots, user, kb, ctx):
     q = ctx["question"].lower()
     statuses = kb.db.statuses()
@@ -86,10 +90,33 @@ def h_count_claims(slots, user, kb, ctx):
     fraud = bool(ctx.get("fraud_flag") or re.search(r"fraud", q))
     if fraud and user["role"] == "customer":
         return Result("Fraud flags are internal to LaneSure, so I can't share them.", None, [], refused=True)
-    n = kb.db.count_claims(status=status, city=slots.get("city"), fraud=fraud)
-    what = " ".join(x for x in [status, "claims"] if x) + (f" with loss city {slots['city']}" if slots.get("city") else "") \
-        + (" with a fraud flag" if fraud else "")
-    return Result(f"There are {n} {what} in the claims database.", str(n), [DB_SRC], keep=[str(n)])
+    agg = "count" if re.search(r"how many|number of|\bcount", q) else next((a for a, p in AGG_WORDS if re.search(p, q)), "count")
+    column = "estimate" if "estimate" in q else "paid" if re.search(r"\bpaid|payments?\b|disbursed", q) else "payable"
+    named = sorted({f"CL-{a}-{b}" for a, b in understand.CLAIM_RE.findall(ctx["question"])})
+    if len(named) >= 2:  # "the combined payable on CL-A and CL-B": every claim named must be one the user may see
+        if any(policy.claim_access(user, c, kb)[0] != "full" for n in named if (c := kb.db.claim(n))):
+            return Result("At least one of those claims is not yours, so I can't add it up.", None, [], refused=True)
+        total = kb.db.aggregate_claims("sum", column, claim_nos=named) or 0
+        return Result(f"The combined {column} amount on {', '.join(named)} is {fmt_amount(total)}.", int(total),
+                      [DB_SRC], keep=[])
+    over = under = None
+    if m := re.search(r"(?:above|over|more than|exceeding|greater than|at least)\s+((?:rs\.?|₹|inr)?\s*[\d,.]+\s*(?:lakhs?|lacs?|crores?|k\b)?)", q):
+        over = understand.extract_slots("Rs " + re.sub(r"(?i)rs\.?|₹|inr", "", m.group(1)).strip()).get("amount")
+    if m := re.search(r"(?:below|under|less than|at most)\s+((?:rs\.?|₹|inr)?\s*[\d,.]+\s*(?:lakhs?|lacs?|crores?|k\b)?)", q):
+        under = understand.extract_slots("Rs " + re.sub(r"(?i)rs\.?|₹|inr", "", m.group(1)).strip()).get("amount")
+    cause = next((c for c in ("flood", "collision", "theft", "fire") if c in q), None)
+    n = kb.db.aggregate_claims(agg, column, status=status, city=slots.get("city"), fraud=fraud,
+                               cause=f"{cause}%" if cause else None, over=over, under=under)
+    what = " ".join(x for x in [status, cause, "claims"] if x) + (f" with loss city {slots['city']}" if slots.get("city") else "") \
+        + (" with a fraud flag" if fraud else "") + (f" with {column} amount above {fmt_amount(over)}" if over else "") \
+        + (f" with {column} amount below {fmt_amount(under)}" if under else "")
+    if agg == "count":
+        return Result(f"There are {n} {what} in the claims database.", str(n), [DB_SRC], keep=[str(n)])
+    if n is None:
+        return Result(f"No {what} have a recorded {column} amount.", "not_found", [DB_SRC])
+    n = round(n)
+    label = {"sum": "total", "avg": "average", "max": "highest", "min": "lowest"}[agg]
+    return Result(f"The {label} {column} amount across {what} is {fmt_amount(n)} (claims database).", n, [DB_SRC])
 
 
 def h_claim_field(slots, user, kb, ctx):
@@ -186,6 +213,32 @@ def _policy_start(slots, kb, q):
     return slots["date"] if slots.get("date") and START_WORDS.search(q) else None
 
 
+def _addon_context(slots, kb, q):
+    """For a question about add-ons: the add-on clauses it needs and, when it names a policy or claim, a line saying
+    which add-ons that policy carries (database). ([chunks], record line or "")."""
+    R = kb.rules
+    named = [c for c, a in R.addons.items() if re.search(rf"\b{re.escape(c)}\b", q)
+             or re.search(rf"\b{re.escape(a['name'].split()[0])}", q, re.I)]
+    pol_no = slots.get("policy_no")
+    claim = kb.db.claim(slots["claim_no"]) if slots.get("claim_no") and kb.db else None
+    pol_no = pol_no or (claim or {}).get("policy_no")
+    p = kb.db.policy(pol_no) if pol_no and kb.db else None
+    if not (named or (p and re.search(r"add-?on|cover|engine|depreciat|consumable", q, re.I))):
+        return [], ""
+    codes = named or list(R.addons)
+    chunks = [c for c in R.by_file.get(R.addon_file, []) if c.locator.startswith("clause")
+              and any(c.locator.split()[-1] in R.addons[k]["clauses"] for k in codes)]
+    record = ""
+    if p:
+        has = {x.strip() for x in (p.get("addons") or "").split(",") if x.strip()}
+        fmt = lambda ks: ", ".join(f"{R.addons[k]['name']} ({k})" for k in ks) or "none"
+        record = (f"POLICY RECORD (database): policy {pol_no} carries add-ons: {fmt([k for k in R.addons if k in has])}"
+                  f". It does NOT carry: {fmt([k for k in R.addons if k not in has])}."
+                  + (f" Claim {claim['claim_no']} is on this policy; cause of loss: {claim['cause']}." if claim else "")
+                  + " A rule that applies only with an add-on does not apply to this policy without it.\n")
+    return chunks, record
+
+
 def h_rule_lookup(slots, user, kb, ctx):
     names_record = any(re.search(p, ctx["question"], re.I) for _, p in DOC_KINDS)
     # a customer never searches records of single claims: their own go through h_document_content and its access check
@@ -201,6 +254,9 @@ def h_rule_lookup(slots, user, kb, ctx):
                                                           rerank=index.RERANK_MODEL)]
     else:
         hits = kb.index.search(query, k=6, f=f, rerank=index.RERANK_MODEL)
+    addon_chunks, record = _addon_context(slots, kb, ctx["question"])
+    found = hits  # the search's own ranking: the no-model fallback and the relevance floor read this
+    hits = addon_chunks + [c for c in hits if c.id not in {a.id for a in addon_chunks}]
     seen = {c.id for c in hits}
     extra = [c for c in kb.index.search(query, k=3, f=Filter(user["role"], include_not_in_force=True))
              if c.id not in seen and c.meta["tier"] == "not_in_force"][:2]
@@ -210,12 +266,12 @@ def h_rule_lookup(slots, user, kb, ctx):
     if len(other := _other_insurer_only(ctx["question"], kb, f)) >= 2:  # one rare word is chance; two is a topic
         return Result(f"LaneSure's documents do not cover this. Only another insurer's document mentions "
                       f"\"{other[0]}\", and it never decides a LaneSure answer (manual 2.7).", "not_found", [])
-    if not names_record and (rel := index.relevance(query, hits[:5])) is not None and rel < index.RELEVANCE_FLOOR:
+    if not names_record and (rel := index.relevance(query, found[:5])) is not None and rel < index.RELEVANCE_FLOOR:
         return Result("LaneSure's documents do not answer this: no rule in force is about it.", "not_found", [])
     data = "\n\n".join(f"[{i}] {_label(c)}\n{policy.mask(c.text[:1400], user['role'])}" for i, c in enumerate(chunks, 1))
     governs = (f"GOVERNING WORDING: the policy started on {start.day} {start:%B %Y}, so policy wording version "
                f"{w.version} governs (clause A2).\n") if w else ""
-    reply = llm.chat(LOOKUP, f"{governs}QUESTION: {ctx['question']}\n<DATA>\n{data}\n</DATA>", json_mode=True,
+    reply = llm.chat(LOOKUP, f"{governs}{record}QUESTION: {ctx['question']}\n<DATA>\n{data}\n</DATA>", json_mode=True,
                      max_tokens=700)
     try:
         j = json.loads(reply) if reply else None
@@ -223,7 +279,7 @@ def h_rule_lookup(slots, user, kb, ctx):
         j = None
     if not j or not j.get("answer"):
         # degraded mode: show the best in-force passage and cite it; no short value is invented
-        top = hits[:3] or chunks[:1]
+        top = found[:3] or chunks[:1]
         return Result(f"From {top[0].file}, {top[0].locator}: {top[0].text[:700]}", None,
                       [f"{c.file}, {c.locator}" for c in top])
     cited = [chunks[i - 1] for i in j.get("cite") or [] if isinstance(i, int) and 0 < i <= len(chunks)]
@@ -249,7 +305,7 @@ def h_rule_lookup(slots, user, kb, ctx):
             cited.insert(0, best)
     if value and re.fullmatch(r"(?i)not[ _]found|unknown|none|n/?a", value):
         value = "not_found"
-    return Result(j["answer"], value, [f"{c.file}, {c.locator}" for c in cited], chunks=cited)
+    return Result(j["answer"], value, ["database"] * bool(record) + [f"{c.file}, {c.locator}" for c in cited], chunks=cited)
 
 
 # ---------------- rule-backed handlers (Task 9) ----------------
@@ -403,12 +459,47 @@ def h_complaint_deadline(slots, user, kb, ctx):
                 raised, src = cd, [d.name] + ([kb.rules.manual_src["call_complaint"]]
                                               if "call_complaint" in kb.rules.manual_src else [])
                 break
+    if raised is None and slots.get("date"):
+        raised = slots["date"]  # "a complaint received on 24 December 2026": the date is in the question
     if raised is None:
         return Result("I could not find when that complaint was raised in LaneSure's records.", "not_found", src)
+    if re.search(r"acknowledg", ctx["question"], re.I) and kb.rules.ack_days:
+        n, asrc = kb.rules.ack_days
+        due = kb.rules.add_working_days(raised, n)
+        v = f"{due.day} {due:%B %Y}"
+        wd = kb.rules.manual_src.get("working_day")
+        return Result(f"The complaint was raised on {raised.day} {raised:%B %Y} ({raised:%A}). LaneSure must "
+                      f"acknowledge it within {n} working days ({asrc}), so by {v} ({due:%A})"
+                      + (f"; a working day is defined in {wd}." if wd else "."), v, src + [asrc] + ([wd] if wd else []))
     due, gsrc = kb.rules.complaint_deadline(raised)
     v = f"{due.day} {due:%B %Y}"
     return Result(f"The complaint was raised on {raised.day} {raised:%B %Y}, so LaneSure must resolve it by {v} "
                   f"({gsrc[0]}).", v, src + gsrc)
+
+
+def h_survey_assignment(slots, user, kb, ctx):
+    """Manual 4.9: a surveyor is assigned within N working days of intimation, fewer in Metro Cities."""
+    R = kb.rules
+    claim = kb.db.claim(slots["claim_no"]) if slots.get("claim_no") and kb.db else None
+    when = date.fromisoformat(claim["intimation_date"]) if claim else slots.get("date")
+    city = (claim or {}).get("loss_city") or slots.get("city") or next(
+        (c for c in sorted(R.metro | set(R.regions), key=len, reverse=True)
+         if re.search(rf"\b{re.escape(c)}\b", ctx["question"], re.I)), None)
+    if not city and (m := re.search(r"\b(?:in|at|near) ([A-Z][a-z]{3,})\b", ctx["question"])) and \
+            not re.fullmatch(r"January|February|March|April|May|June|July|August|September|October|November|"
+                             r"December|Metro|LaneSure", m.group(1)):
+        city = m.group(1)  # any city off the Metro City list counts as "elsewhere"
+    if not (R.survey_assign and when and city):
+        return h_rule_lookup(slots, user, kb, ctx)
+    metro_n, other_n, src = R.survey_assign
+    metro = city in R.metro
+    n = metro_n if metro else other_n
+    due = R.add_working_days(when, n)
+    v = f"{due.day} {due:%B %Y}"
+    srcs = (["database"] if claim else []) + [src] + [R.manual_src[k] for k in ("metro", "working_day") if k in R.manual_src]
+    return Result(f"{'Claim ' + claim['claim_no'] + ' was' if claim else 'The claim is'} intimated on {when.day} "
+                  f"{when:%B %Y} ({when:%A}) in {city}, {'a' if metro else 'not a'} Metro City. A surveyor must be "
+                  f"assigned within {n} working day{'s' * (n > 1)} ({src}), so by {v} ({due:%A}).", v, srcs)
 
 
 def h_garage_cashless(slots, user, kb, ctx):
@@ -530,7 +621,7 @@ def h_depreciation_rate(slots, user, kb, ctx):
     srcs = [src] + ([R.parts_src] if part and R.parts_src else [])
     what = f"{part} ({mat})" if part else mat
     basis = f"for a policy starting {start.day} {start:%B %Y}" if start != config.TODAY else "under the wording in force today"
-    yes_no = re.match(r"\s*(does|do|is|will|can|are)\b", q) and re.search(r"remove|waive|cover|apply|exclude", q)
+    yes_no = re.match(r"\s*(does|do|is|will|can|are)\b", q) and re.search(r"remove|waive|cover|apply|exclude|\bpay", q)
     if re.search(ZD_WORDS, q) and "ZD" in R.addons:
         excluded = mat in R.addons["ZD"].get("excluded", [])
         if excluded:
@@ -549,10 +640,18 @@ def h_depreciation_rate(slots, user, kb, ctx):
 def h_addon_cap(slots, user, kb, ctx):
     q, R = ctx["question"].lower(), kb.rules
     code = next((c for c, a in R.addons.items() if a.get("name") and a["name"].split()[0].lower() in q), None)
-    if not code:
-        return h_rule_lookup(slots, user, kb, ctx)
+    if not code or not re.search(r"\bcap|limit|maximum|\bmax\b|up to|₹|\brs\b|how much|ceiling", q):
+        return h_rule_lookup(slots, user, kb, ctx)  # "does Engine Protect remove depreciation" is not about a cap
     a = R.addons[code]
     clauses = [f"{a['file']}, clause {k}" for k in a["clauses"]]
+    ref = next(((k, m.group(1)) for k, t in a["clauses"].items()
+                if (m := re.search(r"limit[^.]*set out in clause (\w+)", t, re.I))), None)
+    if ref and a["cap"] is None:  # the add-on sends the limit to another clause: answer from there, not "no cap"
+        if re.search(r"\bwhere\b|which clause|set out|defined", q):
+            return Result(f"The {a['name']} add-on sets no limit itself: clause {ref[0]} says the limit is in clause "
+                          f"{ref[1]} of the wording that governs the policy.", ref[1], [f"{a['file']}, clause {ref[0]}"])
+        r = h_rule_lookup(slots, user, kb, {**ctx, "topic": f"{ctx['topic']} limit clause {ref[1]}"})
+        return dataclasses.replace(r, sources=r.sources + [f"{a['file']}, clause {ref[0]}"])
     if a["cap"] is None:
         manual = next((f"{kb.rules.manual}, {c.locator}" for c in kb.rules.by_file.get(kb.rules.manual, [])
                        if a["name"].lower() in c.text.lower() and "₹" in c.text and c.locator.startswith("section")), None)
@@ -628,7 +727,7 @@ HANDLERS = {
     "rule_lookup": h_rule_lookup, "claim_payable": h_claim_payable, "approval_authority": h_approval_authority,
     "rejection_reason": h_rejection_reason,
     "intimation_on_time": h_intimation, "survey_type": h_survey_type, "complaint_deadline": h_complaint_deadline,
-    "garage_cashless": h_garage_cashless, "labour_rate": h_labour_rate, "towing": h_towing,
+    "garage_cashless": h_garage_cashless, "survey_assignment": h_survey_assignment, "labour_rate": h_labour_rate, "towing": h_towing,
     "photo_limit": h_photo_limit, "consumables": h_consumables, "period_rule": h_period_rule,
     "depreciation_rate": h_depreciation_rate, "addon_cap": h_addon_cap,
 }
@@ -699,13 +798,19 @@ def respond(req: dict) -> dict:
             r = Result(why, None, [], refused=True)
             route = {"intent": "guard", "topic": q, "via": "access"}
         intent = route["intent"]
+        if len(set(understand.CLAIM_RE.findall(sq))) >= 2 and re.search(r"total|combined|together|altogether|\bsum\b|in all",
+                                                                     sq, re.I):
+            intent = "count_claims"  # one amount over several named claims is an aggregate, not one claim's payout
         if intent == "photo_limit" and (slots.get("amount") or slots.get("time")):
             intent = "survey_type"  # "estimate Rs 18,000, loss at 4:30 am: photos OK?" is about this case, not the limit
         hypothetical =intent in understand.HYPOTHETICAL and not slots.get("claim_no") and (
             slots.get("amount") or slots.get("time"))
-        if (route["via"] == "llm" and intent in understand.NEEDS_CLAIM and not slots.get("claim_no")
-                and not hypothetical and understand.keyword_intent(q) == "rule_lookup"):
-            intent = "rule_lookup"  # a general question that names no claim is about the rules, not "which claim?"
+        if intent in understand.NEEDS_CLAIM and not slots.get("claim_no") and not hypothetical:
+            alt = understand.keyword_intent(sq, skip=understand.NEEDS_CLAIM)
+            if alt in understand.RULE_HANDLERS | {"photo_limit", "survey_assignment"}:
+                intent = alt  # "does Nil Dep pay depreciation on a battery": a rule question, not "which claim?"
+            elif route["via"] == "llm" and understand.keyword_intent(q) == "rule_lookup":
+                intent = "rule_lookup"  # a general question that names no claim is about the rules
         ctx = {"question": sq, "topic": route["topic"], "status": route.get("status"),
                "fraud_flag": route.get("fraud_flag")}
         if r is None and hypothetical:  # the facts are in the question: answer for them, no record needed

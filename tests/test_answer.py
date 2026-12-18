@@ -324,3 +324,43 @@ def test_payout_wordings_without_a_model(client, q, amount):
 def test_question_nothing_in_the_data_answers_is_not_found(client):
     r = ask(client, "What is the waiting period for pre-existing diseases?", "ST-003", "claims_executive")
     assert r["value"] == "not_found" and not r["sources"]
+
+
+def test_addon_lookup_reads_the_policy_record(client, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(llm, "chat", lambda system, user, **k: "<DATA>" in user and seen.setdefault("data", user) and None)
+    r = ask(client, "Does policy LS-PC-26-005140 cover water damage to the engine?", "ST-003", "claims_executive")
+    assert "does NOT carry: Engine Protect (EP)" in seen["data"] and "clause P1" in seen["data"], seen
+    assert not r["refused"]
+
+
+def test_addon_limit_set_elsewhere_is_followed(client):
+    r = ask(client, "Where is the limit on consumables under the Consumables add-on set out?", "ST-003",
+            "claims_executive")
+    assert r["value"] == "C4A" and any(s.endswith("clause K2") for s in r["sources"]), r
+
+
+@pytest.mark.parametrize("q,value", [
+    ("A customer complained on Friday 18 December 2026. By when must LaneSure acknowledge the grievance?", "21 December 2026"),
+    ("A claim was intimated on 19 December 2026 for a loss in Nagpur. By when must a surveyor be assigned?",
+     "22 December 2026"),
+])
+def test_working_day_deadlines_without_a_model(client, q, value):
+    r = ask(client, q, "ST-003", "claims_executive")
+    assert r["value"] == value, r
+
+
+@pytest.mark.parametrize("q,value", [
+    ("What is the average payable amount on settled claims in Pune?", 28684),
+    ("What is the combined payable on CL-26-0001019 and CL-26-0001259?", 49550),
+    ("How many claims in Pune have a payable amount above 1 lakh?", "1"),
+    ("What is the highest estimate across all flood claims?", 203000),
+])
+def test_database_aggregates_without_a_model(client, q, value):
+    r = ask(client, q, "ST-003", "claims_executive")
+    assert r["value"] == value and "database" in " ".join(r["sources"]), r
+
+
+def test_combined_amount_refuses_a_customer_for_someone_elses_claim(client):
+    r = ask(client, "What is the combined payable on CL-26-0001019 and CL-26-0001259?", "CU-11341", "customer")
+    assert r["refused"]

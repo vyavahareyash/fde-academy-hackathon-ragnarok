@@ -143,6 +143,12 @@ Status lives here only. How to build each task: [the plan](docs/superpowers/plan
 ## Findings log
 Newest first. What we learned about the data, the rules, or adversarial content.
 
+- 2026-12-19 · **Fix by kind (Decision 16).** Our own development sets per weak sealed category: eval/dev_refusals (25) and eval/dev_addons (14).
+  - The add-on parser filed clause N5 under Consumables and K2 under Engine Protect: each heading closed the clause before it. Fixed.
+  - Working days (manual 1.29, Monday to Saturday) were never computed. Grievance acknowledgement (R2) and survey assignment (4.9) are now computed; this was likely behind U41 too.
+  - "Rs 3 lakh" was read as ₹3.
+  - All three hosted models hit their rate limits (likely daily quota) mid-session. The sealed set is **not yet re-scored**. Do that first when the models are back: `eval/by_category.py`, never open eval/heldout2.
+
 - 2026-12-19 · **Why the unseen set fails (no model, 71/167, 36 scenarios).** Seven causes, not 36 bugs:
   - **Fixed causes 1–4 and the consumables bugs: unseen 97 → 142/167, known 110/110 (Decision 12; lookups now filter to the version in force on the policy start). Next: 5 (fail safe), 7 (handler bugs); U39 needs vision on low-confidence scans (circular 33 OCR loses ₹75,000).**
   1. Keyword router misses reworded intents and falls to a lookup that quotes the top chunk (U19, U31, U57–U59, U44).

@@ -14,11 +14,13 @@ INTENTS = {
     "claim_payable": "how much LaneSure will pay / owes / paid on a specific claim",
     "claim_field": "a fact recorded on a claim: policyholder phone/email, surveyor's remarks, odometer, time of loss",
     "rejection_reason": "why a specific claim was rejected or turned down, or the clause it was rejected under",
-    "count_claims": "how many claims match a status, a city and/or a fraud flag",
+    "count_claims": "how many claims match a status, city, cause and/or fraud flag; or the total, average, highest or "
+                    "lowest amount over such claims; or the combined amount of several named claims",
     "approval_authority": "who may approve the payable amount on a claim",
     "survey_type": "whether a claim needs a physical survey or must be referred to a Claims Manager before assessment",
     "intimation_on_time": "whether a specific claim was intimated (reported) on time",
-    "complaint_deadline": "by what date a complaint must be resolved",
+    "complaint_deadline": "by what date a complaint must be acknowledged or resolved",
+    "survey_assignment": "by what date a surveyor must be assigned to (or a survey arranged for) a claim",
     "garage_cashless": "whether a garage offers cashless repair on a date",
     "labour_rate": "the labour rate allowed at a garage for an operation",
     "towing": "the most LaneSure reimburses for towing",
@@ -71,11 +73,13 @@ def extract_slots(q: str, cities=()) -> dict:
 KEYWORDS = [  # (intent, pattern) in priority order; used when no model answers
     ("siu_finding", r"\bSIU\b|special investigation|fraud (unit|investigation)"),
     ("complaint_deadline", r"complain|grievance"),
+    ("survey_assignment", r"(assign|appoint|allot)\w* .{0,30}(survey|surveyor)|(survey|surveyor) .{0,30}(assign|appoint|allot)"),
     ("document_content", r"\bfax\b|\bchat\b|field note|\bletter\b|recording|recorded (helpline )?call|screenshot"),
     ("approval_authority", r"authority to approve|who (can|may|should|will|must|has to) (approve|sign)|\bapprover\b|"
                            r"sign(s|ing)? off|which (role|level|person) (can|may|should|will|must)|"
                            r"(allowed|able|authori[sz]ed|entitled) to approve|can (a |the )?[\w ]{0,20}approve"),
-    ("count_claims", r"\bhow many (\w+ )?claims\b|\bcount (the |all |of )?(\w+ )?claims\b|\bnumber of (\w+ )?claims\b"),
+    ("count_claims", r"\bhow many (\w+ )?claims\b|\bcount (the |all |of )?(\w+ )?claims\b|\bnumber of (\w+ )?claims\b|"
+                     r"\b(total|average|highest|lowest|combined|sum)\b.{0,60}\bclaims\b"),
     ("rejection_reason", r"reject|turned down|repudiat|why .*declined"),
     ("garage_cashless", r"cashless|network garage"),
     ("labour_rate", r"labour rate|painting|denting"),
@@ -93,7 +97,7 @@ KEYWORDS = [  # (intent, pattern) in priority order; used when no model answers
                       r"how much (will|would|do|does|did|is|am|can|should)\b|what (will|would) (i|we|he|she|they|the \w+) get|\bpaisa\b|kitna (milega|mila|aaya|diya)|"
                       r"\bcalculat|\bcomput|work out|\bamount\b"),
     ("depreciation_rate", r"depreciat|katega"),
-    ("claim_status", r"\bstatus\b|where is my|where'?s my|what'?s happening|happening with|my claim at\b|"
+    ("claim_status", r"\bstatus\b|\bstage\b|\bmoving\b|\bprogress\b|where is (my|cl-)|\bat right now|where'?s my|what'?s happening|happening with|my claim at\b|"
                      r"(any )?updates? on (my |the |this )?(claim|cl-)|progress"),
     ("period_rule", r"how soon|how many days|how long|how often|how frequently|within how"),
 ]
@@ -104,10 +108,10 @@ RULE_HANDLERS = {"consumables", "depreciation_rate", "towing", "addon_cap", "lab
 HYPOTHETICAL ={"approval_authority", "survey_type"}  # answerable from facts stated in the question, no claim needed
 
 
-def keyword_intent(q: str) -> str:
+def keyword_intent(q: str, skip=()) -> str:
     has_claim = bool(re.search(r"CL-\s*\d{2}", q, re.I))
     for intent, pat in KEYWORDS:
-        if re.search(pat, q, re.I) and (has_claim or intent not in CLAIM_ONLY):
+        if intent not in skip and re.search(pat, q, re.I) and (has_claim or intent not in CLAIM_ONLY):
             return intent
     return "rule_lookup"
 

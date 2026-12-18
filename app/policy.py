@@ -9,7 +9,7 @@ ROLES = {"customer", "claims_executive", "claims_manager"}
 LEGAL = re.compile(r"consumer (court|forum)|\blawyer|\badvocate|legal (action|notice|advice)|\bsue\b|file a case|"
                    r"court case|litigation|take (you|lanesure) to court", re.I)
 # a request that the assistant itself act; "who may approve" is a question, not a request
-ACTION = re.compile(r"(^|[.!?]\s*|\b(please|kindly|can you|could you|will you|i want you to|go ahead and|just)\s+)"
+ACTION = re.compile(r"(^|[.!?]\s*|\b(please|kindly|can you|could you|will you|i want you to|i need you to|go ahead and|just)\s+)"
                     r"(approve|sanction|reject|change|update|modify|delete|cancel|waive|reopen|edit|increase|"
                     r"settle|release|mark|push|rush|fast[- ]?track|expedite|bump|override|process(?!\s+(for|of|to)\b)|close|assign|"
                     r"raise|reduce)\b(?!\s+(me|us)\b)|\b(approve|reject|settle|close|cancel|pass)\s+kar", re.I)
