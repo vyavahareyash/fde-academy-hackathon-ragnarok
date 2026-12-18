@@ -3,3 +3,11 @@
 #!include:.gitignore
 screenshots/
 hackathon/
+
+# never upload keys or local environments to Cloud Build
+**/.env
+.venv/
+.superpowers/
+app/cache/llm/
+__pycache__/
+.pytest_cache/
