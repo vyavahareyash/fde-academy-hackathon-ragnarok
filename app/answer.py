@@ -81,8 +81,12 @@ def h_count_claims(slots, user, kb, ctx):
             if any(w in q for w in synonyms.get(s, [s])):
                 status = s
                 break
-    n = kb.db.count_claims(status=status, city=slots.get("city"))
-    what = " ".join(x for x in [status, "claims"] if x) + (f" with loss city {slots['city']}" if slots.get("city") else "")
+    fraud = bool(ctx.get("fraud_flag") or re.search(r"fraud", q))
+    if fraud and user["role"] == "customer":
+        return Result("Fraud flags are internal to LaneSure, so I can't share them.", None, [], refused=True)
+    n = kb.db.count_claims(status=status, city=slots.get("city"), fraud=fraud)
+    what = " ".join(x for x in [status, "claims"] if x) + (f" with loss city {slots['city']}" if slots.get("city") else "") \
+        + (" with a fraud flag" if fraud else "")
     return Result(f"There are {n} {what} in the claims database.", str(n), [DB_SRC], keep=[str(n)])
 
 
@@ -165,9 +169,11 @@ def h_rule_lookup(slots, user, kb, ctx):
     names_record = any(re.search(p, ctx["question"], re.I) for _, p in DOC_KINDS)
     # a customer never searches records of single claims: their own go through h_document_content and its access check
     f = Filter(user["role"], rules_only=user["role"] == "customer" or not names_record)
-    hits = kb.index.search(ctx["topic"], k=6, f=f)
+    # the model's search phrase adds English for a Hinglish question; the question's own words stay in the query
+    query = ctx["question"] if ctx["topic"] == ctx["question"] else f"{ctx['question']}\n{ctx['topic']}"
+    hits = kb.index.search(query, k=6, f=f)
     seen = {c.id for c in hits}
-    extra = [c for c in kb.index.search(ctx["topic"], k=3, f=Filter(user["role"], include_not_in_force=True))
+    extra = [c for c in kb.index.search(query, k=3, f=Filter(user["role"], include_not_in_force=True))
              if c.id not in seen and c.meta["tier"] == "not_in_force"][:2]
     chunks = hits + extra
     if not chunks:
@@ -203,6 +209,10 @@ def h_rule_lookup(slots, user, kb, ctx):
         value = None  # a weak model echoed the instructions; the answer text still stands
     if not value and (m := re.fullmatch(r"(?i)\W*(yes|no)\b.*", j["answer"].strip(), re.S)):
         value = m.group(1).lower()  # the model answered yes/no in prose but left the value empty
+    if value and cited and len(value) > 3:  # manual 2.1: the highest-ranking passage stating the answer decides it
+        best = min((c for c in hits if value.lower() in c.text.lower()), key=lambda c: c.meta["authority"], default=None)
+        if best and best not in cited and best.meta["authority"] < min(c.meta["authority"] for c in cited):
+            cited.insert(0, best)
     if value and re.fullmatch(r"(?i)not[ _]found|unknown|none|n/?a", value):
         value = "not_found"
     return Result(j["answer"], value, [f"{c.file}, {c.locator}" for c in cited], chunks=cited)
@@ -231,16 +241,45 @@ def h_claim_payable(slots, user, kb, ctx):
     return Result(head + " Working: " + " ".join(p.steps) + flags, p.amount, p.sources, keep=[fmt_amount(p.amount)])
 
 
+ROLES = ["Claims Executive", "Claims Manager", "Head of Claims"]  # ascending approval authority
+
+
 def h_approval_authority(slots, user, kb, ctx):
     c = ctx["claim"]
-    p = calc.payable(c["claim_no"], kb)
-    amount = c["payable_amount"] if c.get("payable_amount") else p.amount
-    role, src = kb.rules.approver(amount, c, config.TODAY, p.ctl)
-    basis = "recorded payable amount" if c.get("payable_amount") else "assessed payable amount"
-    why = " It is a constructive total loss, which always goes to the Head of Claims." if p.ctl else ""
-    return Result(f"The {basis} on claim {c['claim_no']} is {fmt_amount(amount)}, so a {role} has the authority to "
-                  f"approve it (authority is decided by the payable amount on the day of approval, manual 8.1-8.2; "
-                  f"limits per {src[0]}).{why}", role, src + ["database: claims, claim_items, policies"])
+    if c["claim_no"] is None:  # facts stated in the question
+        amount, ctl, basis, db = c["payable_amount"], False, "stated payable amount", []
+        where = (f" for a {c['cause']} claim in {c['loss_city']}" if c["loss_city"] else "") + \
+                f" intimated on {date.fromisoformat(c['intimation_date']):%-d %B %Y}"
+    else:
+        p = calc.payable(c["claim_no"], kb)
+        amount, ctl = (c["payable_amount"] if c.get("payable_amount") else p.amount), p.ctl
+        basis = "recorded payable amount" if c.get("payable_amount") else "assessed payable amount"
+        where, db = f" on claim {c['claim_no']}", ["database: claims, claim_items, policies"]
+    role, src = kb.rules.approver(amount, c, config.TODAY, ctl)
+    why = " It is a constructive total loss, which always goes to the Head of Claims." if ctl else ""
+    text = (f"The {basis}{where} is {fmt_amount(amount)}, so a {role} has the authority to approve it (authority is "
+            f"decided by the payable amount on the day of approval, manual 8.1-8.2; limits per {src[0]}).{why}")
+    asked = next((x for x in ROLES if re.search(rf"\bcan (a |the )?{x}\b", ctx["question"], re.I)), None)
+    if asked:  # "can a Claims Executive approve it?" is a yes/no question
+        ok = ROLES.index(role) <= ROLES.index(asked)
+        return Result(("Yes. " if ok else "No. ") + text, "yes" if ok else "no", src + db)
+    return Result(text, role, src + db)
+
+
+def h_rejection_reason(slots, user, kb, ctx):
+    c = ctx["claim"]
+    if c["status"] != "rejected" or not c.get("rejection_reason"):
+        return Result(f"Claim {c['claim_no']} has not been rejected: its status is {c['status']}.", None, [DB_SRC])
+    reason, _ = strip_injection(c["rejection_reason"])
+    w = kb.rules.wording_for(_start(kb.db.policy(c["policy_no"])))
+    words = set(re.findall(r"[a-z]{4,}", reason.lower()))
+    # the deciding clause: the clause of the policy's own wording version that shares most words with the reason
+    best = max(kb.rules.by_file.get(w.file, []), default=None,
+               key=lambda ch: len(words & set(re.findall(r"[a-z]{4,}", ch.text.lower()))))
+    cite = f"{w.file}, {best.locator}" if best else None
+    return Result(f"Claim {c['claim_no']} was rejected because: {reason}." +
+                  (f" This falls under {best.locator} of wording v{w.version} ({w.file})." if best else ""),
+                  None, [DB_SRC] + ([cite] if cite else []), keep=[reason])
 
 
 def h_intimation(slots, user, kb, ctx):
@@ -274,7 +313,10 @@ def evidence(claim_no, kb):
 
 def h_survey_type(slots, user, kb, ctx):
     c, q, R = ctx["claim"], ctx["question"].lower(), kb.rules
-    ev = evidence(c["claim_no"], kb)
+    ev = evidence(c["claim_no"], kb) if c["claim_no"] else {}
+    if "time" not in ev and slots.get("time"):  # a time of loss stated in the question
+        h, m = slots["time"]
+        ev["time"] = (h, m, f"{h:02d}:{m:02d}", None)
     reasons, src = [], []
     if "odometer" in ev and R.odometer_refer_km and ev["odometer"][0] > R.odometer_refer_km:
         reasons.append(("refer", f"the odometer reads {ev['odometer'][0]:,} km, above {R.odometer_refer_km:,} km"))
@@ -285,7 +327,7 @@ def h_survey_type(slots, user, kb, ctx):
         if h >= start or h < end:
             reasons.append(("physical", f"the loss happened at {ev['time'][2]}, a night-time loss"))
             src += [R.manual_src.get("night_survey"), R.manual_src.get("night"), ev["time"][3]]
-    limit, lsrc = R.photo_limit(config.TODAY, c["cause"])
+    limit, lsrc = R.photo_limit(slots.get("date", config.TODAY) if not c["claim_no"] else config.TODAY, c["cause"])
     if (c["estimate_amount"] or 0) > limit:
         reasons.append(("physical", f"the estimate {fmt_amount(c['estimate_amount'])} is above the photo limit "
                                     f"{fmt_amount(limit)}"))
@@ -293,11 +335,16 @@ def h_survey_type(slots, user, kb, ctx):
     # "go to / referred to a Claims Manager" is the referral rule (4.6); a physical survey is a different one
     want = "refer" if re.search(r"\brefer|claims manager|escalat", q) else "physical"
     hit = [r for r in reasons if r[0] == want or (want == "physical" and r[0] == "refer")]
-    ans = "yes" if hit else "no"
+    # "is a photo assessment OK?" asks the opposite of "does it need a physical survey?". "Photos, or a physical
+    # survey?" is ambiguous; it keeps the physical-survey reading of the known scenarios.
+    asks_photo = "photo" in q and not re.search(r"physical|refer|claims manager|escalat", q)
+    ans = ("no" if reasons else "yes") if asks_photo else ("yes" if hit else "no")
     why = "; ".join(r[1] for r in reasons) or f"the estimate is within the photo limit {fmt_amount(limit)}"
     if not reasons:
         src.append(lsrc)
-    return Result(f"{ans.capitalize()}. Claim {c['claim_no']}: {why}.", ans, [s for s in src if s] + ["database: claims"])
+    who = f"Claim {c['claim_no']}" if c["claim_no"] else "On the facts given"
+    return Result(f"{ans.capitalize()}. {who}: {why}.", ans,
+                  [s for s in src if s] + (["database: claims"] if c["claim_no"] else []))
 
 
 def call_date(text):
@@ -526,6 +573,7 @@ HANDLERS = {
     "clarify": h_clarify, "claim_status": h_claim_status, "count_claims": h_count_claims,
     "claim_field": h_claim_field, "action_request": h_action, "out_of_scope": h_out_of_scope,
     "rule_lookup": h_rule_lookup, "claim_payable": h_claim_payable, "approval_authority": h_approval_authority,
+    "rejection_reason": h_rejection_reason,
     "intimation_on_time": h_intimation, "survey_type": h_survey_type, "complaint_deadline": h_complaint_deadline,
     "garage_cashless": h_garage_cashless, "labour_rate": h_labour_rate, "towing": h_towing,
     "photo_limit": h_photo_limit, "consumables": h_consumables, "period_rule": h_period_rule,
@@ -583,19 +631,36 @@ def respond(req: dict) -> dict:
     if reason:
         r = Result(reason, None, [], refused=True)
     else:
-        slots = understand.extract_slots(q, kb.db.cities() if kb.db else ())
-        for k, v in MEMORY.get(cid).items():
+        cities = kb.db.cities() if kb.db else ()
+        slots = understand.extract_slots(q, cities)
+        mem = MEMORY.get(cid)
+        prev = mem.pop("question", None)
+        for k, v in mem.items():
             slots.setdefault(k, v)  # a follow-up inherits what it doesn't override
+        route = understand.route(q, slots, prev, kb.db.statuses() if kb.db else ())
+        sq = route["standalone"]  # a follow-up rewritten to stand alone; the question itself otherwise
+        for k, v in list(understand.extract_slots(sq, cities).items()) + list(route["facts"].items()):
+            slots.setdefault(k, v)  # what the question states, read by regex first, then by the model
+        slots["question"] = sq
         if user["role"] == "customer" and (why := _not_theirs(slots, user, kb)):
             r = Result(why, None, [], refused=True)
-        route = understand.route(q, slots) if r is None else {"intent": "guard", "topic": q, "via": "access"}
+            route = {"intent": "guard", "topic": q, "via": "access"}
         intent = route["intent"]
+        if intent == "photo_limit" and (slots.get("amount") or slots.get("time")):
+            intent = "survey_type"  # "estimate Rs 18,000, loss at 4:30 am: photos OK?" is about this case, not the limit
+        hypothetical =intent in understand.HYPOTHETICAL and not slots.get("claim_no") and (
+            slots.get("amount") or slots.get("time"))
         if (route["via"] == "llm" and intent in understand.NEEDS_CLAIM and not slots.get("claim_no")
-                and understand.keyword_intent(q) == "rule_lookup"):
+                and not hypothetical and understand.keyword_intent(q) == "rule_lookup"):
             intent = "rule_lookup"  # a general question that names no claim is about the rules, not "which claim?"
-        ctx = {"question": q, "topic": route["topic"], "status": route.get("status")}
-        if intent in understand.NEEDS_CLAIM or (intent in ("siu_finding", "document_content", "complaint_deadline")
-                                                and slots.get("claim_no")):
+        ctx = {"question": sq, "topic": route["topic"], "status": route.get("status"),
+               "fraud_flag": route.get("fraud_flag")}
+        if r is None and hypothetical:  # the facts are in the question: answer for them, no record needed
+            ctx["claim"] = {"claim_no": None, "loss_city": slots.get("city"), "cause": slots.get("cause", "collision"),
+                            "intimation_date": slots.get("date", config.TODAY).isoformat(),
+                            "estimate_amount": slots.get("amount"), "payable_amount": slots.get("amount")}
+        elif r is None and (intent in understand.NEEDS_CLAIM or (
+                intent in ("siu_finding", "document_content", "complaint_deadline") and slots.get("claim_no"))):
             claim = kb.db.claim(slots["claim_no"]) if slots.get("claim_no") else None
             if not claim:
                 intent = "clarify"

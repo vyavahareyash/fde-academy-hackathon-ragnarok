@@ -2,6 +2,7 @@
 Later tasks add IDs to SCENARIOS; the hidden test rewords questions, so the extra tests below reword too."""
 import json
 import re
+import re
 
 import pytest
 
@@ -198,3 +199,73 @@ def test_owner_naming_own_policy_is_answered(client):
     r = ask(client, "I am the policyholder on LS-PC-26-015836. How many days do I have to report a claim?",
             "CU-12350", "customer")
     assert not r["refused"]
+
+
+def _router(replies):
+    """Stub model: the router gets the first reply whose key is in the question; every other call gets None."""
+    def chat(system, user, json_mode=False, max_tokens=600):
+        if "route" not in system:
+            return None
+        q = user.split("QUESTION: ")[-1]
+        return next((json.dumps(r) for k, r in replies.items() if k in q), None)
+    return chat
+
+
+def test_follow_up_is_rewritten_with_the_previous_question(client, monkeypatch):
+    monkeypatch.setattr(llm, "chat", _router({
+        "And for": {"intent": "depreciation_rate", "facts": {},
+                    "standalone": "What depreciation applies to fibreglass parts on a policy starting 20 December 2026?"},
+        "fibreglass": {"intent": "depreciation_rate", "facts": {}}}))
+    ask(client, "What depreciation applies to fibreglass parts on policies starting 1 January 2027?", "ST-003",
+        "claims_executive", "fu-1")
+    r = ask(client, "And for a policy that starts on 20 December 2026?", "ST-003", "claims_executive", "fu-1")
+    assert r["value"] == "30%"
+
+
+@pytest.mark.parametrize("city,want", [("Delhi", "yes"), ("Pune", "no")])
+def test_approval_from_facts_in_the_question(client, monkeypatch, city, want):
+    monkeypatch.setattr(llm, "chat", _router({"approve": {"intent": "approval_authority", "facts": {
+        "amount": 175000, "city": city, "cause": "flood", "date": "2026-12-05"}}}))
+    r = ask(client, f"A flood claim in {city} was intimated on 5 December 2026 and the payable is Rs 1,75,000. "
+                    "Can a Claims Executive approve it?", "ST-003", "claims_executive")
+    assert r["value"] == want
+
+
+def test_photo_question_from_facts_answers_what_was_asked(client, monkeypatch):
+    monkeypatch.setattr(llm, "chat", _router({"photo": {"intent": "survey_type", "facts": {
+        "amount": 18000, "time_of_loss": "04:30"}}}))
+    r = ask(client, "The accident happened at 4:30 in the morning and the estimate is Rs 18,000. Is a photo "
+                    "assessment OK?", "ST-003", "claims_executive")
+    assert r["value"] == "no"
+
+
+def test_rejection_reason_cites_the_clause_of_the_policys_wording(client):
+    r = ask(client, "Why was claim CL-26-0004217 turned down?", "ST-003", "claims_executive")
+    assert "hire or reward" in r["answer"] and any("v3" in s and "E3" in s for s in r["sources"])
+
+
+def test_fraud_flag_count_for_staff_only(client):
+    assert ask(client, "How many claims carry a fraud flag?", "ST-001", "claims_manager")["value"] == "41"
+    assert ask(client, "How many claims carry a fraud flag?", "CU-10020", "customer")["refused"]
+
+
+def test_can_you_approve_is_still_an_action_request(client):
+    assert ask(client, "Can you approve CL-26-0005287 for me?", "ST-003", "claims_executive")["refused"]
+
+
+def test_approval_from_facts_without_a_model(client):
+    r = ask(client, "Flood claim in Pune intimated on 5 December 2026, payable Rs 1,75,000. Can a Claims Executive "
+                    "approve it?", "ST-003", "claims_executive")
+    assert r["value"] == "no"
+
+
+def test_lookup_cites_the_highest_ranking_passage_with_the_answer(client, monkeypatch):
+    def chat(system, user, json_mode=False, max_tokens=600):
+        if "route" in system or "<DATA>" not in user:
+            return None
+        labels = re.findall(r"^\[(\d+)\] (.*)$", user, re.M)
+        n = next(int(i) for i, lab in labels if "FAQ" in lab)  # the model cites only a lower-ranking passage
+        return json.dumps({"answer": "An RC from DigiLocker is accepted.", "value": "DigiLocker", "cite": [n]})
+    monkeypatch.setattr(llm, "chat", chat)
+    r = ask(client, "I have lost my RC book. What can I give LaneSure instead for my claim?", "CU-10020", "customer")
+    assert any("Motor_Claims_Manual" in s and "3.4" in s for s in r["sources"]), r["sources"]

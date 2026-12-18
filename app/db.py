@@ -64,8 +64,8 @@ class DB:
             sql += f" AND c.status NOT IN ({','.join('?' * len(OPEN_EXCLUDED))})"
         return self._all(sql + " ORDER BY c.intimation_date DESC", (customer_id, *(OPEN_EXCLUDED if open_only else ())))
 
-    def count_claims(self, status=None, city=None):
-        sql, args = "SELECT COUNT(*) AS n FROM claims WHERE 1=1", []
+    def count_claims(self, status=None, city=None, fraud=False):
+        sql, args = "SELECT COUNT(*) AS n FROM claims WHERE 1=1" + (" AND fraud_flag = 1" if fraud else ""), []
         if status:
             sql += " AND status = ?"; args.append(status)
         if city:

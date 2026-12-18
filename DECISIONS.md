@@ -119,3 +119,14 @@ One entry per decision that changed what we built, written when it is made and u
   - Live run: 108/110, p95 2,754 ms, median 1,271 ms from India to Sydney.
 - **Trade-off:** About 150 ms more per request than an Indian region, and a monthly bill until the service is deleted. `aws login` credentials don't reach `lightsailctl`; a `credential_process` profile passes them through.
 - **Revisit when:** The organisation allows an Indian region, or after 11 AM on 19 Dec (delete the service).
+
+## Decision 12: The model routes every question first; keywords are the fallback
+- **Context:** Known set 110/110, but the unseen set (written without seeing the code) scored 97/167 with models. 36 failures came from seven causes; the largest were that the keyword router knew only the known questions' wording, that follow-ups kept the claim but lost the question, and that rule handlers needed a claim record even when the question stated the facts.
+- **Options:** widen the keyword lists again; ask the model first for intent plus the facts in the question, with keywords only when no model answers.
+- **Chosen because:**
+  - Widening keywords is the overfitting itself: each rewording needs a new pattern.
+  - One router call returns the intent, a standalone rewrite of a follow-up (from the previous question kept in memory), and typed facts (amount, city, cause, date, time of loss). Approval and survey questions are answered from the stated facts without a claim record.
+  - Two signals still beat the model: a question that names a document (fax, letter, chat, recording, SIU) goes to the document reader, and a photo-limit question that states an estimate or time is about that case.
+  - Unseen set 97 → 128–130/167 with models; known set stays 110/110 (no model: 106, unchanged).
+- **Trade-off:** About one more model call per question, so rate limits matter more. With Groq first, Groq and OpenRouter rate-limited 115 times in one run and each question took 2–6 s; with Gemini Flash-Lite first, ~1–1.4 s.
+- **Revisit when:** The live chain rate-limits under the hidden test. Then skip the router call when a keyword matches and there is no previous turn.
