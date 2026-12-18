@@ -43,7 +43,10 @@ def _call(entry, system, user, json_mode, max_tokens):
     if "gpt-oss" in model:
         # gpt-oss spends max_tokens on reasoning first; low effort is what made baseline replies empty
         kwargs["extra_body"] = {"reasoning_effort": "low"}
-    client = OpenAI(base_url=base_url, api_key=key, timeout=25, max_retries=0)
+    if model.startswith("qwen3"):
+        user += "\n/no_think"  # qwen3 thinks by default and runs past the timeout
+    local = "localhost" in base_url or "127.0.0.1" in base_url
+    client = OpenAI(base_url=base_url, api_key=key, timeout=60 if local else 25, max_retries=0)
     out = client.chat.completions.create(
         model=model,
         messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
@@ -51,7 +54,7 @@ def _call(entry, system, user, json_mode, max_tokens):
         temperature=0,
         **kwargs,
     )
-    return out.choices[0].message.content
+    return re.sub(r"<think>.*?</think>\s*", "", out.choices[0].message.content or "", flags=re.S)
 
 
 def chat(system, user, json_mode=False, max_tokens=600):
