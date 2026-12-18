@@ -9,8 +9,19 @@ import config
 STOP = set("a an the of to in on for and or is are be by at as it its this that with from what how does do".split())
 
 
+# Indian motor-insurance shorthand people type; expanded on the query side only
+ABBREV = {"rc": "registration certificate", "dl": "driving licence", "ncb": "no claim bonus",
+          "zd": "zero depreciation", "od": "own damage", "tp": "third party", "fir": "first information report",
+          "idv": "insured declared value", "ev": "electric", "puc": "pollution under control"}
+
+
 def tokens(text):
     return [w for w in re.findall(r"\w+", text.lower()) if w not in STOP]
+
+
+def query_tokens(text):
+    out = tokens(text)
+    return out + [x for w in out if w in ABBREV for x in ABBREV[w].split()]
 
 
 @dataclass
@@ -49,7 +60,7 @@ class Index:
 
     def search(self, query, k=8, f=None):
         # authority prior (manual section 2): a wording clause outranks an FAQ answer with the same words
-        scores = [s * (1 + 0.1 * (8 - c.meta["authority"])) for s, c in zip(self.bm25.get_scores(tokens(query)), self.chunks)]
+        scores = [s * (1 + 0.1 * (8 - c.meta["authority"])) for s, c in zip(self.bm25.get_scores(query_tokens(query)), self.chunks)]
         order = sorted(range(len(self.chunks)), key=lambda i: -scores[i])
         out = [self.chunks[i] for i in order if scores[i] > 0 and (f is None or allowed(self.chunks[i], f, self.today_version))]
         return out[:k]

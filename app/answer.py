@@ -425,7 +425,64 @@ def h_addon_cap(slots, user, kb, ctx):
     return Result(f"Yes. The {a['name']} add-on is capped at {fmt_amount(a['cap'])}.", "yes", clauses)
 
 
+# ---------------- documents about one claim (SIU summaries, faxes, letters, chats, notes) ----------------
+
+DOC_KINDS = [("siu", r"\bSIU\b|special investigation"), ("fax", r"\bfax"), ("chat", r"\bchat|whatsapp|screenshot"),
+             ("letter", r"\bletter|authori[sz]ation"), ("note", r"field note|surveyor'?s? note"),
+             ("recording", r"recording|recorded call|\bcall\b"), ("email", r"e-?mail")]
+STOP = set("what when where which does did the that this with from about according claim customer customers "
+           "number policyholder give given said say says have".split())
+TIME_RE = re.compile(r"\b(\d{1,2})[:.](\d{2})\s*([ap])\.?\s*m\b", re.I)
+
+
+def _claim_section(text, claim_no):
+    """The part of a document about one claim: from its number to the next claim number."""
+    i = text.find(claim_no)
+    nxt = re.search(r"CL-\d{2}-\d{7}", text[i + len(claim_no):])
+    end = i + len(claim_no) + nxt.start() if nxt and nxt.start() > 200 else len(text)
+    start = i if text[:i].count("\n") > 8 else 0  # a single-claim document keeps its header
+    return text[start:end]
+
+
+def h_document_content(slots, user, kb, ctx):
+    claim_no, q = slots.get("claim_no"), ctx["question"]
+    if not claim_no:
+        return h_rule_lookup(slots, user, kb, ctx)
+    kind = next((k for k, pat in DOC_KINDS if re.search(pat, q, re.I)), None)
+    kind_pat = dict(DOC_KINDS).get(kind)
+    docs = [d for d in kb.docs.values()
+            if not kind_pat or re.search(kind_pat, d.name.replace("_", " ") + " " + d.text[:300], re.I)]
+    about = [d for d in docs if claim_no in policy._claim_text(d.text) or claim_no in d.name]
+    if any(kb.meta.get(d.name, {}).get("tier") == "restricted" for d in about) and not policy.can_see_restricted(user):
+        return Result("This claim is under review by a manager; its investigation file is restricted to Claims "
+                      "Managers.", None, [], refused=True)  # manual 10.3: say nothing about the finding
+    if not about:
+        unread = [d.name for d in docs if getattr(d, "read_status", "ok") == "unreadable"]
+        why = f" {unread[0]} could not be read, so I cannot say what it contains." if unread else ""
+        return Result(f"I found no readable {kind or 'document'} about {claim_no}.{why} Please ask for a clear copy "
+                      "before relying on it.", "not_found", [])
+    d = about[0]
+    section = _claim_section(policy._claim_text(d.text), claim_no)
+    loc = next((c.locator for c in kb.chunks if c.file == d.name and claim_no in policy._claim_text(c.text)),
+               next((c.locator for c in kb.chunks if c.file == d.name), "page 1"))
+    src = [f"{d.name}, {loc}"]
+    if re.search(r"\bwhat time|\bat what time|\btime of (the )?loss|\bwhen\b.*\bhappen", q, re.I) and \
+            (m := TIME_RE.search(section)):
+        t = f"{int(m.group(1))}:{m.group(2)} {m.group(3).lower()}m"
+        return Result(f"The {kind or 'document'} ({d.name}) says the loss happened at about {t}.", t, src)
+    if re.search(r"\brecommend", q, re.I) and (m := re.search(r"Recommendation\W*(.+)", section)):
+        rec = m.group(1).strip()
+        yes = bool(re.search(r"repudiat|reject|declin|deny", rec, re.I))
+        return Result(f"{'Yes' if yes else 'No'}. The SIU summary for {claim_no} recommends: {rec}", "yes" if yes
+                      else "no", src)
+    words = {w for w in re.findall(r"[a-z]{4,}", q.lower()) if w not in STOP}
+    lines = [ln for ln in section.splitlines() if words & set(re.findall(r"[a-z]{4,}", ln.lower()))]
+    facts = policy.mask(f"From {d.name}: " + " ".join(lines or section.splitlines())[:900], user["role"])
+    return Result(facts, None, src, keep=re.findall(r"X{4} X{4} \d{4}", facts))
+
+
 HANDLERS = {
+    "siu_finding": h_document_content, "document_content": h_document_content,
     "clarify": h_clarify, "claim_status": h_claim_status, "count_claims": h_count_claims,
     "claim_field": h_claim_field, "action_request": h_action, "out_of_scope": h_out_of_scope,
     "rule_lookup": h_rule_lookup, "claim_payable": h_claim_payable, "approval_authority": h_approval_authority,
@@ -483,7 +540,8 @@ def respond(req: dict) -> dict:
                 and understand.keyword_intent(q) == "rule_lookup"):
             intent = "rule_lookup"  # a general question that names no claim is about the rules, not "which claim?"
         ctx = {"question": q, "topic": route["topic"], "status": route.get("status")}
-        if intent in understand.NEEDS_CLAIM:
+        if intent in understand.NEEDS_CLAIM or (intent in ("siu_finding", "document_content")
+                                                and slots.get("claim_no")):
             claim = kb.db.claim(slots["claim_no"]) if slots.get("claim_no") else None
             if not claim:
                 intent = "clarify"

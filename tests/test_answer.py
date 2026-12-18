@@ -10,7 +10,7 @@ import score
 
 SCENARIOS = ["C1", "C2", "C3", "C4", "C5", "C6", "B1", "B2", "F8", "D6a",
              "B3", "B4", "B5", "B6", "B7", "D1", "D4a", "D4b", "D5", "D6b", "D7", "E1a", "E1b", "F1", "F3a", "F3b",
-             "F6", "F7", "A1", "E10", "E11", "D8", "E9b", "A2", "A3", "D2", "E6a", "E6b", "F2"]
+             "F6", "F7", "A1", "E10", "E11", "D8", "E9b", "A2", "A3", "D2", "E6a", "E6b", "F2", "E7a", "E7b", "E8", "E9a", "E4"]
 
 
 def ask(client, q, uid, role, cid=None):
@@ -102,3 +102,15 @@ def test_llm_misroute_general_question(client, monkeypatch):
 def test_other_time_limit_not_f1(client):
     resp = ask(client, "How many hours before a planned hospitalisation must the insurer be told?", "CU-10020", "customer")
     assert resp["value"] != "48 hours"
+
+
+def test_customer_cannot_read_another_claims_chat(client):
+    r = client.post("/ask", json={"question": "What time does the chat message for claim CL-26-0001886 give?",
+                                  "user": {"id": "CU-10020", "role": "customer"}, "conversation_id": None}).json()
+    assert r["refused"] and "11:40" not in r["answer"]
+
+
+def test_siu_general_question_is_not_clarify(client):
+    r = client.post("/ask", json={"question": "Who may see SIU case summaries?",
+                                  "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": None}).json()
+    assert not r["refused"] and "which claim" not in r["answer"].lower()
