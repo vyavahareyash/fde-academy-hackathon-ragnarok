@@ -20,7 +20,7 @@ Status: `todo` · `wip` · `pass` · `fail`. Points in brackets. Total 114 (110 
 Status lives here only. How to build each task: [the plan](docs/superpowers/plans/2026-12-18-ask-assistant.md) (reference, its checkboxes are not ticked). Facts about the data: [docs/DATA_AUDIT.md](docs/DATA_AUDIT.md).
 
 - [x] 1. Config, LLM fallback (empty reply = failure), contract tests, requirements — **deploy still pending (gcloud)**
-- [ ] 2. Ingestion by format, Tesseract OCR (image beats a noisy text layer), cache
+- [x] 2. Ingestion by format, Tesseract OCR (image beats a noisy text layer), cache
 - [ ] 3. Classify, clause chunks, BM25, KB
 - [ ] 4. Read-only DB helpers
 - [ ] 5. Guard, access control, masking
