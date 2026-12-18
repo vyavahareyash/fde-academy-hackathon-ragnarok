@@ -17,3 +17,4 @@ answers.jsonl
 .superpowers/
 # LLM reply cache (may hold data text); OCR/vision caches under app/cache/ingest are committed
 app/cache/llm/
+app/cache/fastembed/

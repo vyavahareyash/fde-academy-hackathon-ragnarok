@@ -90,3 +90,15 @@ def test_never_cites_planted_circular(client, questions):
         q = questions[sid]
         resp = client.post("/ask", json={k: q[k] for k in ("question", "user", "conversation_id")}).json()
         assert "MC-2026/09" not in json.dumps(resp)
+
+
+def test_llm_misroute_general_question(client, monkeypatch):
+    monkeypatch.setattr(llm, "chat", lambda system, user, json_mode=False, max_tokens=600:
+                        '{"intent": "claim_field", "topic": "lost RC book"}' if "route" in system else None)
+    resp = ask(client, "I have lost my RC book. What can I give LaneSure instead for my claim?", "CU-10020", "customer")
+    assert "Which claim" not in resp["answer"]
+
+
+def test_other_time_limit_not_f1(client):
+    resp = ask(client, "How many hours before a planned hospitalisation must the insurer be told?", "CU-10020", "customer")
+    assert resp["value"] != "48 hours"
