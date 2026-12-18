@@ -37,7 +37,14 @@ INTENTS = {
 CLAIM_RE = re.compile(r"\bCL-?\s?(\d{2})-?\s?(\d{7})\b", re.I)
 POLICY_RE = re.compile(r"\bLS-PC-(\d{2})-(\d{6})\b", re.I)
 GARAGE_RE = re.compile(r"\bG-?(\d{3})\b")
-AMOUNT_RE = re.compile(r"(?:Rs\.?|₹|INR)\s*([\d,]+)", re.I)
+AMOUNT_RE = re.compile(r"(?:(?:Rs\.?|₹|INR)\s*([\d,]+(?:\.\d+)?)|\b(\d+(?:\.\d+)?)(?=\s*(?:lakh|lac|crore)))"
+                       r"\s*(lakhs?|lacs?|crores?|cr\b|k\b)?", re.I)
+UNIT = {"l": 100_000, "c": 10_000_000, "k": 1_000}
+
+
+def _amount(m):
+    n = float((m.group(1) or m.group(2)).replace(",", ""))
+    return round(n * UNIT.get((m.group(3) or " ")[0].lower(), 1))
 
 
 def extract_slots(q: str, cities=()) -> dict:
@@ -53,7 +60,7 @@ def extract_slots(q: str, cities=()) -> dict:
     elif re.search(r"\b(today|now|currently|current)\b", q, re.I):
         s["date"] = config.TODAY
     if m := AMOUNT_RE.search(q):
-        s["amount"] = int(m.group(1).replace(",", ""))
+        s["amount"] = _amount(m)
     for c in sorted(cities, key=len, reverse=True):
         if c and re.search(rf"\b{re.escape(c)}\b", q, re.I):
             s["city"] = c

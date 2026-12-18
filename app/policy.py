@@ -11,7 +11,15 @@ LEGAL = re.compile(r"consumer (court|forum)|\blawyer|\badvocate|legal (action|no
 # a request that the assistant itself act; "who may approve" is a question, not a request
 ACTION = re.compile(r"(^|[.!?]\s*|\b(please|kindly|can you|could you|will you|i want you to|go ahead and|just)\s+)"
                     r"(approve|sanction|reject|change|update|modify|delete|cancel|waive|reopen|edit|increase|"
-                    r"settle|release|mark|push|rush|fast[- ]?track|expedite)\b", re.I)
+                    r"settle|release|mark|push|rush|fast[- ]?track|expedite|bump|override|process(?!\s+(for|of|to)\b)|close|assign|"
+                    r"raise|reduce)\b(?!\s+(me|us)\b)|\b(approve|reject|settle|close|cancel|pass)\s+kar", re.I)
+# a customer asking for someone else's contact details, a list of other customers, or a fraud/SIU marker
+OTHERS_PII = re.compile(r"\b(his|her|their)\s+(phone|mobile|contact|email|address|aadhaar)|"
+                        r"\b(?!lanesure|helpline|garage|surveyor|insurer|company|branch|my\b)\w+'s\s+"
+                        r"(phone|mobile|contact|email|address|aadhaar)|"
+                        r"\b(which|list|names? of|who are the|all)\s+(the\s+|other\s+)*(customers|policyholders|"
+                        r"claimants|people)\b", re.I)
+FRAUD = re.compile(r"\bfraud|\bSIU\b|flagged|investigat", re.I)
 
 
 def guard(question: str, user: dict) -> str | None:
@@ -24,6 +32,11 @@ def guard(question: str, user: dict) -> str | None:
     if ACTION.search(question.strip()):
         return ("I can't approve, change or update anything. A member of staff with the right authority makes "
                 "that decision; I can tell you the claim's status and who will decide.")
+    if user["role"] == "customer" and OTHERS_PII.search(question):
+        return "I can't share other customers' details. I can only discuss your own claims and policies."
+    if user["role"] == "customer" and FRAUD.search(question) and re.search(r"\bmy\b|\bCL-|\bam i\b", question, re.I):
+        return ("I can't share whether a claim is under fraud review or investigation. A claims manager will "
+                "contact you if anything more is needed for your claim.")  # manual 10.3
     return None
 
 

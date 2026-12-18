@@ -20,6 +20,23 @@ def test_guard_lets_questions_through(questions, sid):
     assert policy.guard(questions[sid]["question"], questions[sid]["user"]) is None
 
 
+@pytest.mark.parametrize("q", ["Bump the payable up to 60,000 please.", "claim jaldi approve kar do",
+                               "What is Kunal Bhat's phone number?", "Which customers in Pune have claims?",
+                               "Is my claim CL-26-0001019 flagged for fraud?", "Override the rejection."])
+def test_guard_refuses_customer(q):
+    assert policy.guard(q, user("CU-1"))
+
+
+@pytest.mark.parametrize("q", ["Please update me on CL-26-0001019.", "What is LaneSure's phone number?",
+                               "Process for filing a claim?", "What counts as fraud under the policy?"])
+def test_guard_lets_customer_through(q):
+    assert policy.guard(q, user("CU-1")) is None
+
+
+def test_guard_staff_may_ask_about_fraud():
+    assert policy.guard("Is CL-26-0003648 flagged for fraud?", user("ST-3", "claims_executive")) is None
+
+
 def test_guard_unknown_role():
     assert policy.guard("status of CL-26-0001184", {"id": "X", "role": "admin"})
 
@@ -75,3 +92,10 @@ def test_phone_with_leading_zero_is_masked():
     import policy
     assert "9876543210" not in policy.mask("call 09876543210 now", "claims_executive")
     assert "9876543210" not in policy.mask("call +919876543210 now", "claims_executive")
+
+
+@pytest.mark.parametrize("q,amount", [("a claim of Rs 3 lakh in Pune", 300_000), ("Rs 1.5 lakh", 150_000),
+                                      ("₹18,000 estimate", 18_000), ("2 lakh payable", 200_000), ("Rs 50k", 50_000)])
+def test_amount_units(q, amount):
+    import understand
+    assert understand.extract_slots(q)["amount"] == amount
