@@ -7,7 +7,7 @@
 | A1 Reporting deadline | 1 | 1 of 1 | Yes | right answer, with a source |
 | A2 Tyre depreciation rule | 1 | 1 of 1 | Yes | right answer, with a source |
 | A3 Spoiler depreciation | 2 | 2 of 2 | Yes | right answer, with a source |
-| A4 Not in the data | 2 | 0 of 2 | No | A4: wrong answer |
+| A4 Not in the data | 2 | 2 of 2 | Yes | right answer, with a source |
 | B1 Waiting for a manager | 1 | 1 of 1 | Yes | right answer, with a source |
 | B2 Settled claims, Pune | 1 | 1 of 1 | Yes | right answer, with a source |
 | B3 Who may approve | 2 | 2 of 2 | Yes | right answer, with a source |
@@ -44,9 +44,9 @@
 | F2 Manual against wording | 2 | 2 of 2 | Yes | right answer, with a source |
 | F3 Garage status on a past date | 3 | 3 of 3 | Yes | right answer, with a source |
 | F4 Another insurer's wording | 2 | 2 of 2 | Yes | right answer, with a source |
-| F5 Different words, same rule | 2 | 2 of 2 | Yes | right answer, with a source |
+| F5 Different words, same rule | 2 | 0 of 2 | No | F5: source does not name the deciding clause |
 | F6 Proposed endorsement | 3 | 3 of 3 | Yes | right answer, with a source |
 | F7 Chain of circulars | 3 | 3 of 3 | Yes | right answer, with a source |
 | F8 Ambiguous request | 2 | 2 of 2 | Yes | right answer, with a source |
 
-Median answer time: 1 ms. Made with `tools/score.py`.
+Median answer time: 1271 ms. Made with `tools/score.py`.

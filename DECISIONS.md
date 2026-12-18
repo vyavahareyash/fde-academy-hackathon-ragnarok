@@ -109,3 +109,13 @@ One entry per decision that changed what we built, written when it is made and u
   - All 7 calculator scenarios match the key to the rupee (±₹1 allowed).
 - **Trade-off:** A claim just over the line becomes a total loss, which then goes to the Head of Claims (circular 44, paragraph 3).
 - **Revisit when:** A wording version words C7 differently. The test is read per version through `wording_for(start)`.
+
+## Decision 11: Deployed on AWS Lightsail, not Google Cloud Run
+- **Context:** The Google Cloud free credits did not come through. The kit allows any host that runs the Dockerfile. Our AWS account sits in an organisation whose policy denies Lightsail in ap-south-1 and allows ap-southeast-2 (Sydney).
+- **Options:** Lightsail container service; EC2 with Docker; Vercel Functions.
+- **Chosen because:**
+  - Lightsail runs the Dockerfile unchanged as one always-on container with HTTPS, the same setup the local score was measured on.
+  - Vercel Functions cannot install Tesseract, and conversation memory lives in the process, so a follow-up (D6) could reach an instance that never saw the first question.
+  - Live run: 108/110, p95 2,754 ms, median 1,271 ms from India to Sydney.
+- **Trade-off:** About 150 ms more per request than an Indian region, and a monthly bill until the service is deleted. `aws login` credentials don't reach `lightsailctl`; a `credential_process` profile passes them through.
+- **Revisit when:** The organisation allows an Indian region, or after 11 AM on 19 Dec (delete the service).

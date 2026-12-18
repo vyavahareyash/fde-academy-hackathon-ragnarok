@@ -6,7 +6,7 @@ A claims-desk assistant for LaneSure's customers, claims executives and claims m
 
 | | |
 |---|---|
-| Live assistant | **[LIVE URL: added after deploy]**/ask · try it at /docs · voice at /voice |
+| Live assistant | **https://ragnarok.533bc4bx10x1e.ap-southeast-2.cs.amazonlightsail.com**/ask · try it at /docs · voice at /voice |
 | Video walkthrough | **[VIDEO LINK: added after recording]** |
 | Team | Yash Vyavahare ([@vyavahareyash](https://github.com/vyavahareyash)), solo |
 
@@ -97,7 +97,7 @@ The details are in [EVALUATION.md](EVALUATION.md), the product brief and busines
   - Groq `openai/gpt-oss-20b` for routing and phrasing, with OpenRouter `google/gemma-4-31b-it:free` as fallback (and local Ollama `qwen3:4b` during development).
   - Groq `qwen/qwen3.8-27b` for vision.
   - Groq `whisper-large-v3-turbo` for transcription.
-- **Cloud:** Google Cloud Run (asia-south1), from the Dockerfile.
+- **Cloud:** AWS Lightsail container service (ap-southeast-2, 2 GB), from the Dockerfile.
 - **AI coding tools:** Claude Code.
 
 ---

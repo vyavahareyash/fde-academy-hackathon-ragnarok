@@ -2,24 +2,24 @@
 
 Status: `todo` · `wip` · `pass` · `fail`. Points in brackets. Total 114 (110 scored by the script, plus D9 from the video).
 
-**Current score:** 110 / 110 (19 Dec ~03:15, local) · **Live URL:** none yet · **Last deploy:** never
+**Current score:** 110 / 110 local, 108 / 110 live (19 Dec) · **Live URL:** https://ragnarok.533bc4bx10x1e.ap-southeast-2.cs.amazonlightsail.com · **Last deploy:** 19 Dec, AWS Lightsail (ap-southeast-2), image :ragnarok.app.19 from f60ff15
 
 ## Setup (before midnight)
 - [x] Local git repo on `main`, initial commit
 - [x] Public GitHub repo created, remote added, pushed (github.com/vyavahareyash/fde-academy-hackathon-ragnarok)
 - [x] Repo made public, link sent in the WhatsApp form (**deadline midnight**)
 - [x] Commit CLAUDE.md and PROGRESS.md (e046f08)
-- [ ] Google Cloud account and free credits (sign-up is slow, start now)
+- [x] ~~Google Cloud account and free credits~~ credits did not come through; deployed on AWS Lightsail instead (Decision 11)
 - [x] Keys: Groq, OpenRouter in `app/.env`. Gemini: not yet (optional, useful as vision model)
 - [x] Ollama available locally: `llama3.2` (3B, bulk eval / fallback), `embeddinggemma` (local embeddings), `deepseek-r1:1.5b`, `phonon` (speech), `gemma4:cloud` (remote 31B via ollama.com, not offline)
 - [x] Baseline run of the starter scored and logged in EVALUATION.md (8/110)
 - [x] LLM fallback fixed: empty/invalid reply falls through; gpt-oss uses low reasoning effort (the cause of empty replies)
-- [ ] Skeleton deployed to Cloud Run (target ~midnight)
+- [x] Deployed to AWS Lightsail container service (19 Dec)
 
 ## Build tasks
 Status lives here only. How to build each task: [the plan](docs/superpowers/plans/2026-12-18-ask-assistant.md) (reference, its checkboxes are not ticked). Facts about the data: [docs/DATA_AUDIT.md](docs/DATA_AUDIT.md).
 
-- [x] 1. Config, LLM fallback (empty reply = failure), contract tests, requirements — **deploy still pending (gcloud)**
+- [x] 1. Config, LLM fallback (empty reply = failure), contract tests, requirements — deployed on AWS Lightsail
 - [x] 2. Ingestion by format, Tesseract OCR (image beats a noisy text layer), cache
 - [x] 3. Classify, clause chunks, BM25, KB
 - [x] 4. Read-only DB helpers
@@ -142,6 +142,16 @@ Status lives here only. How to build each task: [the plan](docs/superpowers/plan
 
 ## Findings log
 Newest first. What we learned about the data, the rules, or adversarial content.
+
+- 2026-12-19 · **Why the unseen set fails (no model, 71/167, 36 scenarios).** Seven causes, not 36 bugs:
+  1. Keyword router misses reworded intents and falls to a lookup that quotes the top chunk (U19, U31, U57–U59, U44).
+  2. Follow-ups don't carry the intent or the last amount (U13b, U35b, U42b, U52b).
+  3. Handlers need a claim record, so questions that give the facts get "Which claim?" (U55, U56, U64).
+  4. Wording version and date are applied only inside handlers. Generic lookups cite v5 or the FAQ (U01, U03, U36, U39, U50).
+  5. Unsafe defaults: an unknown count filter returns all 1,150 claims (U11, U49), and lookups have no relevance floor, so a not_found question gets a quote (U07, U08, U63).
+  6. Yes/no lookups never set `value` without a model (U06, U09, U47).
+  7. Handler bugs: CON add-on ignored (U05, U32), yes/no polarity flipped (U38), "4:30 in the morning" not seen as night (U40), acknowledge vs resolve deadline (U41).
+  These are now looked at, so the unseen set is no longer held out once we fix against it. A fresh set is needed for an honest number.
 
 - 2026-12-19 02:45 · **Overfitting check.**
   - The changed-data test (eval/changed_data.py) showed the rule extractors matched exact sentences. With a rule reworded, answers fell back to older rules and were confidently wrong: 1/7 passed. Fixed with a tolerant second pass plus `rules.missing`, which sends a stated but unreadable rule to the cited-passage route.
