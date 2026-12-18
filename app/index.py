@@ -30,11 +30,15 @@ class Filter:
     version: int | None = None  # wording version that governs; None = the one in force today
     region: str | None = None
     include_not_in_force: bool = False
+    rules_only: bool = False  # leave out records of single claims (calls, chats, letters, notes, emails)
+
+
+RECORD_TYPES = {"email_log", "transcript", "field_note", "letter", "recording", "chat", "siu"}
 
 
 def allowed(c, f, today_version):
     m = c.meta
-    if m["tier"] == "noise":
+    if m["tier"] == "noise" or (f.rules_only and m["doc_type"] in RECORD_TYPES):
         return False
     if m["tier"] == "restricted" and f.role != "claims_manager":
         return False

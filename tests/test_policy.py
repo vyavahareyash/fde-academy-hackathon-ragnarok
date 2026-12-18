@@ -62,3 +62,10 @@ def test_mask_aadhaar_all_roles(role):
 def test_mask_leaves_ids_and_amounts():
     s = "CL-26-0002846 on LS-PC-26-004303 pays ₹1,62,400 on 12 December 2026"
     assert policy.mask(s, "claims_executive") == s
+
+
+def test_claim_text_joins_spoken_and_split_numbers():
+    import policy
+    assert "CL-26-0003158" in policy._claim_text("The claim number is CL-26-000-3158. Thank you")
+    assert "CL-26-0001886" in policy._claim_text("number is CL-\n26-0001886.")
+    assert "CL-26-0001886 1234" in policy._claim_text("CL-26-0001886 1234")  # never swallows a following number

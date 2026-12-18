@@ -57,3 +57,31 @@ One entry per decision that changed what we built, written when it is made and u
   - *(to measure: points with `LLM_MOCK=1` vs with models)*
 - **Trade-off:** Degraded answers are terse, and free-text questions outside the known kinds suffer.
 - **Revisit when:** A paid model with a quota is available.
+
+## Decision 7: Rule questions search rules only; records of single claims answer only questions about that claim
+- **Context:** When Whisper turned the helpline recording into text, its words ("claim", "registration", "LaneSure") put it above manual 3.4 for "I have lost my RC book", and F5 failed.
+- **Options:** weight records lower; leave them out of rule searches; split them into smaller chunks.
+- **Chosen because:** A call, chat, letter, field note or email is evidence about one claim and never sets a rule (manual 2.1). Rule lookup leaves these document types out unless the question names one. A separate handler reads them through the claim number, behind the role check (an SIU summary goes to managers only, manual 10.3).
+- **Trade-off:** A general question about what was said on calls, which names no claim and no record type, won't search the call log.
+- **Revisit when:** Questions about patterns across many calls or chats appear.
+
+## Decision 8: Lexical search plus an authority prior and abbreviation expansion; embeddings deferred
+- **Context:** The plan called for BM25 plus bge-small embeddings combined by RRF. The embedding model download stalled at 720 KB of about 67 MB on this network.
+- **Options:** wait for the download; ship BM25 with targeted fixes.
+- **Chosen because:**
+  - Every scenario that failed on retrieval failed on shorthand ("RC book") or on authority (FAQ above wording), not on paraphrase.
+  - A 10-entry abbreviation table, the authority prior and rule-only filtering fixed all of them: 110/110 locally.
+  - No model downloads at startup, so a cold start stays fast and needs no network.
+- **Trade-off:** Paraphrases with no shared word (synonyms beyond the table) can miss.
+- **Revisit when:** A reworded hidden question misses on retrieval. Then add dense retrieval with RRF k=60.
+
+## Decision 9: Vision for photos, Whisper for audio, results committed; the fax stays unreadable
+- **Context:**
+  - Tesseract read the handwritten odometer as "So sD" at 85% confidence, so its confidence can't detect handwriting.
+  - Groq's catalogue has no Llama vision model now; qwen/qwen3.8-27b accepts images.
+- **Chosen because:**
+  - Every image goes to vision first, with Tesseract as the fallback. Images are few, and the result is cached by file hash.
+  - Whisper large-v3-turbo transcribes audio (WER 16.6% against eval/gold; the errors are names, while the claim number and date are right).
+  - The fax is not sent to vision: Tesseract confidence is 0.23, and the correct answer is to ask for a clear copy (E8), not to guess at a smudge.
+- **Trade-off:** Vision can misread. It is used only for photos, and the source file is always cited so a person can check.
+- **Revisit when:** Low-confidence PDF scans with real content appear (for example circular 33's ₹75,000).

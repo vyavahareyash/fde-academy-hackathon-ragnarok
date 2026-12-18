@@ -37,7 +37,9 @@ def _digits(s):
 
 
 def _claim_text(text):
-    return re.sub(r"CL-\s*(\d{2})-\s*(\d{7})", r"CL-\1-\2", text)  # OCR splits a claim number across lines
+    # OCR splits a claim number across lines; speech-to-text writes "CL-26-000-3158"
+    return re.sub(r"CL-\s*(\d{2})\s*-\s*(\d{3})[\s-]?(\d{4})(?!\d)",
+                  lambda m: f"CL-{m.group(1)}-{m.group(2)}{m.group(3)}", text)
 
 
 def authorisation_letter(user: dict, claim: dict, kb):

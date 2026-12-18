@@ -97,6 +97,10 @@ def h_claim_field(slots, user, kb, ctx):
             parts.append(f"email {cust['email']}")
         return Result(f"The policyholder on claim {c['claim_no']} is {cust['full_name']}: " + ", ".join(parts) + ".",
                       None, ["database: claims, policies, customers"])
+    if "odometer" in q and (odo := evidence(c["claim_no"], kb).get("odometer")):
+        return Result(f"The surveyor recorded an odometer reading of {fmt_amount(odo[0])[1:]} km on claim "
+                      f"{c['claim_no']} ({odo[1]}; where a figure is struck through, the correction counts, "
+                      f"manual 4.8).", str(odo[0]), [odo[1]])
     if "remark" in q or "survey" in q:
         rows = kb.db.surveys(c["claim_no"])
         if not rows:
@@ -158,7 +162,7 @@ def _other_insurer_only(question, kb, f):
 
 
 def h_rule_lookup(slots, user, kb, ctx):
-    f = Filter(user["role"])
+    f = Filter(user["role"], rules_only=not any(re.search(p, ctx["question"], re.I) for _, p in DOC_KINDS))
     hits = kb.index.search(ctx["topic"], k=6, f=f)
     seen = {c.id for c in hits}
     extra = [c for c in kb.index.search(ctx["topic"], k=3, f=Filter(user["role"], include_not_in_force=True))

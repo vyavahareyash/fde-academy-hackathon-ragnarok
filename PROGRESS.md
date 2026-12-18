@@ -2,7 +2,7 @@
 
 Status: `todo` · `wip` · `pass` · `fail`. Points in brackets. Total 114 (110 scored by the script, plus D9 from the video).
 
-**Current score:** 103 / 110 (19 Dec ~02:30, local) · **Live URL:** none yet · **Last deploy:** never
+**Current score:** 110 / 110 (19 Dec ~03:15, local) · **Live URL:** none yet · **Last deploy:** never
 
 ## Setup (before midnight)
 - [x] Local git repo on `main`, initial commit
@@ -28,8 +28,8 @@ Status lives here only. How to build each task: [the plan](docs/superpowers/plan
 - [x] 7. Rule tables from documents
 - [x] 8. Payable calculator → B4–B7, D5, D6b, E1a
 - [x] 9. Rule handlers → B3, E1b, A1, D1, D4, D7, E10, F1, F3, F6, F7
-- [ ] 10. Hybrid retrieval, cross-refs, rule_lookup, recall eval → A2–A4, D2, D3, F2, F4, F5
-- [ ] 11. Vision/Whisper (cached), SIU, unreadable → D8, E2–E9, E11
+- [x] 10. Retrieval (BM25 + authority prior + abbreviations + rules-only filter), rule_lookup, other-insurer check → A2–A4, D2, D3, F2, F4, F5. Embeddings deferred (Decision 8); recall eval still to write
+- [x] 11. Vision (qwen3.8-27b) for photos, Whisper for audio (cached, committed), SIU role gate, unreadable fax → D8, E2–E9, E11
 - [ ] 12. Voice page → D9
 - [ ] 13. Live scorecard, DECISIONS, EVALUATION, README, video
 
