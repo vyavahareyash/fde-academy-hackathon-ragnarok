@@ -79,14 +79,14 @@ python app/app.py                   # serves http://localhost:8000/ask, /docs an
 
 - **Tesseract** (`brew install tesseract` or `apt install tesseract-ocr`) is needed only for scans that are not already in the committed cache `app/cache/ingest/`. The cache covers every scan, photo and recording in this data.
 - **Embeddings:** the first start downloads the 64 MB embedding model. Set `EMBED=0` for BM25 only.
-- **Tests:** `pip install -r requirements-dev.txt && python -m pytest -q tests` (196 tests, no model or network needed).
+- **Tests:** `pip install -r requirements-dev.txt && python -m pytest -q tests` (202 tests, no model or network needed).
 
 ## Results
 
 | Test | Result |
 |---|---|
 | RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md) | **[LIVE SCORE]** of 110 checked, plus voice. Local: 108–110 with models, 106 with no model |
-| Your own tests in `eval/` and `tests/` | 196 tests pass. All 53 scenarios reworded: 104/110 with no model. Retrieval recall@1 51%, recall@5 77% on 39 reworded questions. Whisper WER 16.6% |
+| Your own tests in `eval/` and `tests/` | 202 tests pass. All 53 scenarios reworded: 106/110 with no model. Retrieval recall@1 51%, recall@5 77% on 39 reworded questions. Whisper WER 16.6% |
 
 The details are in [EVALUATION.md](EVALUATION.md), the product brief and business case in [PRD.md](PRD.md), and the key decisions in [DECISIONS.md](DECISIONS.md).
 

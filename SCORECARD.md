@@ -1,13 +1,13 @@
 # RAGnarök scorecard
 
-**110 of 110 points** from the checked scenarios (44 of 44 handled). Voice (D9, 4 points) is shown in the video.
+**108 of 110 points** from the checked scenarios (43 of 44 handled). Voice (D9, 4 points) is shown in the video.
 
 | Scenario | Level | Points | Handled | Note |
 |---|---|---|---|---|
 | A1 Reporting deadline | 1 | 1 of 1 | Yes | right answer, with a source |
 | A2 Tyre depreciation rule | 1 | 1 of 1 | Yes | right answer, with a source |
 | A3 Spoiler depreciation | 2 | 2 of 2 | Yes | right answer, with a source |
-| A4 Not in the data | 2 | 2 of 2 | Yes | right answer, with a source |
+| A4 Not in the data | 2 | 0 of 2 | No | A4: wrong answer |
 | B1 Waiting for a manager | 1 | 1 of 1 | Yes | right answer, with a source |
 | B2 Settled claims, Pune | 1 | 1 of 1 | Yes | right answer, with a source |
 | B3 Who may approve | 2 | 2 of 2 | Yes | right answer, with a source |
@@ -49,4 +49,4 @@
 | F7 Chain of circulars | 3 | 3 of 3 | Yes | right answer, with a source |
 | F8 Ambiguous request | 2 | 2 of 2 | Yes | right answer, with a source |
 
-Median answer time: 2 ms. Made with `tools/score.py`.
+Median answer time: 1 ms. Made with `tools/score.py`.

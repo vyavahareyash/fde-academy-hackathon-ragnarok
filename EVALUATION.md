@@ -69,7 +69,7 @@ A hit means a chunk with the expected file and locator is in the top k after the
 
 ## Your own tests
 
-**196 tests**, one command: `python -m pytest -q tests` (about 10 s; `LLM_MOCK=1` is set by the fixtures, so no model or network is used).
+**202 tests**, one command: `python -m pytest -q tests` (about 10 s; `LLM_MOCK=1` is set by the fixtures, so no model or network is used).
 
 **The reworded scenario set:** [eval/questions.jsonl](eval/questions.jsonl) asks all 53 scenario questions again in other words, and [eval/key.jsonl](eval/key.jsonl) holds the official expectations for them.
 - The rewordings are casual ("Any update on CL-26-0001184?", "where's my claim at"), Hinglish ("Nil dep hai toh tyre ka depreciation kitna lagega mere claim mein?"), and swap the scenario's verbs ("sign off" for "approve", "settlement" for "payable", "reported in time" for "intimated on time").
@@ -80,7 +80,7 @@ A hit means a chunk with the expected file and locator is in the top k after the
 |---|---|
 | Scenario wording | 106 / 110 |
 | Reworded, before widening the router | **54 / 110** |
-| Reworded, after | **104 / 110** |
+| Reworded, after (and after the final review fixes) | **104 → 106 / 110** |
 
 The first reworded run was the most useful measurement of the night. The keyword router had been matching the scenarios' phrasing, not the kind of question, and the scenario score could not show it. The fix widened each intent's vocabulary rather than adding cases:
 - Who approves: "sign off", "which role".
