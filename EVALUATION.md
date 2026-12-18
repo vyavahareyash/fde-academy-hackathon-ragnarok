@@ -132,6 +132,18 @@ I chose them for the failure kinds the hidden test can produce: reworded questio
 | Image | vision model | ok | 2 |
 | Audio | Whisper | ok | 1 |
 
+### Changed-data test (eval/changed_data.py)
+
+Each variant edits one rule in memory (the files are never touched), rebuilds the knowledge base and asks the
+questions that depend on it. Run without a model (LLM_MOCK=1), 19 Dec 02:20 IST:
+
+| Kind of edit | Passed | What it shows |
+|---|---|---|
+| Control (no edit, reworded questions) | 6/7 | "within what time must … be reported" is routed as a time-of-loss question and asks for a claim number |
+| Value (same sentence, new number) | 4/6 | Numbers are read from the documents, not hardcoded. Odometer: with the limit raised, the survey handler still says "refer" because the estimate is above the photo limit, which is a different rule |
+| Wording (same number, rule rewritten) | 1/7 | **The rule extractors match exact sentences.** When one misses, the answer falls back to an older rule (photo limit ₹50,000 from the SOP), to no cap (pays ₹6,800 of ₹6,800), or to "no" (night-time survey): confident and wrong |
+| Number (clause renumbered) | 2/2 | Clause labels are read from the documents |
+
 ## Run log
 
 | Time | Commit | What changed | Points (of 110) | Median ms | Note |
