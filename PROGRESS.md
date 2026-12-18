@@ -23,7 +23,7 @@ Status lives here only. How to build each task: [the plan](docs/superpowers/plan
 - [x] 2. Ingestion by format, Tesseract OCR (image beats a noisy text layer), cache
 - [x] 3. Classify, clause chunks, BM25, KB
 - [x] 4. Read-only DB helpers
-- [ ] 5. Guard, access control, masking
+- [x] 5. Guard, access control, masking
 - [ ] 6. Router + memory, DB intents, compose, respond, per-answer metrics log → C1–C6, B1, B2, F8, D6a
 - [ ] 7. Rule tables from documents
 - [ ] 8. Payable calculator → B4–B7, D5, D6b, E1a
