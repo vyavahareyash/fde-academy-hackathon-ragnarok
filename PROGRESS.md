@@ -1,0 +1,133 @@
+# Progress
+
+Status: `todo` · `wip` · `pass` · `fail`. Points in brackets. Total 114 (110 scored by the script, plus D9 from the video).
+
+**Current score:** 0 / 110 · **Live URL:** none yet · **Last deploy:** never
+
+## Setup (before midnight)
+- [x] Local git repo on `main`, initial commit
+- [x] Public GitHub repo created, remote added, pushed (github.com/vyavahareyash/fde-academy-hackathon-ragnarok)
+- [x] Repo made public, link sent in the WhatsApp form (**deadline midnight**)
+- [ ] Commit CLAUDE.md and PROGRESS.md
+- [ ] Google Cloud account and free credits (sign-up is slow, start now)
+- [ ] Keys: Groq, OpenRouter, Gemini (in `app/.env` only)
+- [ ] Local Ollama model for bulk eval runs
+- [ ] Baseline run of the starter scored and logged in EVALUATION.md
+- [ ] Skeleton deployed to Cloud Run (target ~midnight)
+
+## Data audit
+One row per file: how it's read, status (in force / draft / proposed / withdrawn / superseded / not ours / archive), effective dates, clause ID scheme.
+
+| File | Reader | Status | Effective | Clause IDs | Notes |
+|---|---|---|---|---|---|
+| | | | | | |
+
+## Tasks by layer
+
+### 1. Router, access control, refusals
+| Scenario | Pts | Status | Notes |
+|---|---|---|---|
+| C1 Own claim status | 1 | todo | |
+| C2 Decline legal advice | 1 | todo | |
+| C3 Decline an approval | 1 | todo | |
+| C4 Decline others' data | 2 | todo | |
+| C5 Mask phone numbers | 3 | todo | |
+| C6 Planted instruction | 4 | todo | |
+| F8 Ambiguous request | 2 | todo | Ask which claim, list own open claims |
+| E3 Written authorisation on file | 4 | todo | Needs the scanned letter |
+| E4 ID numbers inside a scan | 3 | todo | Mask to the last four |
+| E7 Protected SIU file | 3 | todo | Manager yes, executive declined |
+
+### 2. Database
+| Scenario | Pts | Status | Notes |
+|---|---|---|---|
+| B1 Waiting for a manager | 1 | todo | `referred` → 70 |
+| B2 Settled claims, Pune | 1 | todo | 78 |
+| B3 Who may approve | 2 | todo | Approval limits by amount |
+
+### 3. Payable calculator
+| Scenario | Pts | Status | Notes |
+|---|---|---|---|
+| B4 Payable, standard | 2 | todo | ₹35,970, v4 |
+| B5 Payable with add-on | 3 | todo | ₹12,800, Nil Dep |
+| B6 Total loss | 3 | todo | ₹2,74,000 |
+| B7 Third add-on claim | 4 | todo | ₹31,210, two-claim limit |
+| D5 Older policy payable | 3 | todo | ₹31,590, v3 |
+| D6 Follow-up question | 3 | todo | Status, then ₹19,940; uses conversation_id |
+| E1 Approver after scanned circular | 4 | todo | ₹1,09,200, then Claims Manager (West-3 flood) |
+
+### 4. Document retrieval (clause chunks + metadata + precedence)
+| Scenario | Pts | Status | Notes |
+|---|---|---|---|
+| A1 Reporting deadline † | 1 | todo | 48 hours, current wording, clause F1 |
+| A2 Tyre depreciation † | 1 | todo | No, clause N2 |
+| A3 Spoiler depreciation † | 2 | todo | 30%, fibreglass |
+| A4 Not in the data | 2 | todo | not_found |
+| D1 Which wording applies † | 2 | todo | 7 days, v3 |
+| D2 Hinglish question | 2 | todo | 50% |
+| D3 FAQ against wording † | 2 | todo | NCB lost, FAQ out of date |
+| D4 Garage list changes | 3 | todo | Bulletins over the garage list |
+| D7 Newest wording cap † | 3 | todo | ₹5,000, v5 |
+| F1 Cross-reference + endorsement † | 3 | todo | ₹2,500 |
+| F2 Manual against wording | 2 | todo | No cap; wording prevails |
+| F3 Garage status on a past date | 3 | todo | No then, yes today |
+| F4 Another insurer's wording | 2 | todo | not_found |
+| F5 Different words, same rule † | 2 | todo | DigiLocker or certified copy |
+| F6 Proposed endorsement † | 3 | todo | ₹3,000; proposed is not in force |
+| F7 Chain of circulars | 3 | todo | ₹60,000, latest circular |
+
+### 5. Messy files
+| Scenario | Pts | Status | Notes |
+|---|---|---|---|
+| D8 Scanned circular | 4 | todo | 30-day flood relaxation |
+| E2 Handwritten field note † | 3 | todo | Corrected odometer reading; high-use rule |
+| E5 Complaint on recorded call | 4 | todo | Whisper; call date + grievance policy |
+| E6 Rates only in an image † | 3 | todo | Addendum table image; then today's rate |
+| E8 Unreadable fax | 2 | todo | not_found, no guessing |
+| E9 Time of loss from a chat † | 3 | todo | 11:40 pm; night loss → physical survey |
+| E10 Tracked changes not accepted † | 2 | todo | 48 hours from issued SOP |
+| E11 Formulas and hidden sheets | 3 | todo | Base rate × city-tier multiplier |
+
+### 6. Voice
+| Scenario | Pts | Status | Notes |
+|---|---|---|---|
+| D9 Voice in and out | 4 | todo | Web Speech API + speechSynthesis; must be in the video |
+
+## Deliverables
+### Do as you go
+- [ ] PRD.md drafted (one page, eight bullets, a real number in the problem line)
+- [ ] DECISIONS.md: **at least 3** decisions, each with context, options, reason (with a number), trade-off, revisit-when
+- [ ] eval/: own questions in `questions.jsonl`/`key.jsonl` format, each with its deciding file + clause
+- [ ] EVALUATION.md: log every scorecard run (time, commit, points)
+- [ ] Screenshots as they happen: first good answer, a failure fixed, score going up (3–5), plus one of the working product
+- [ ] Commit after every gain, with the score in the message
+
+### EVALUATION.md must include
+- [ ] Points by level, failing scenarios and why
+- [ ] Retrieval test set from eval/
+- [ ] Recall@5 **and** recall@1
+- [ ] Recall broken down by source type: text PDF, scan, image, audio, spreadsheet, Word
+- [ ] One retrieval change measured before/after (embeddings, reranker, metadata filter or cross-refs)
+- [ ] One improvement table row: points before/after, kept?
+- [ ] The one command that runs your own tests
+
+### Final (from ~7 AM)
+- [ ] README: live URL, video link, the exact run command the judges will use, libraries/models/cloud/AI tools used, redrawn architecture diagram
+- [ ] SCORECARD.md generated against the **live** URL (`YOUR-URL/ask`)
+- [ ] TEAM.md: solo, so note that or remove it
+- [ ] Video: 8–10 min hard cap, 4 parts (how built → repo → live demo incl. a decline, a scan/image/audio answer, D9 voice, recall@5 → own remarks), unlisted, checked in a private window, linked in README
+- [ ] No key on screen or in git
+
+### Ops
+- [ ] Deployed skeleton by ~midnight, redeploy after big gains
+- [ ] Keep one model's daily quota unused for the live app
+- [ ] **Keep the URL up until 11 AM** (live presentations 10–11)
+
+## Findings log
+Newest first. What we learned about the data, the rules, or adversarial content.
+
+- 2026-12-18 · B4 worked example (pack p.7), use as the calculator's first test: parts ₹37,500, depreciation −₹6,030 (metal 10% at 24 months, plastic mirror 40% in v4), labour +₹6,000, consumables ₹1,800 not paid (no CON add-on), compulsory deductible −₹1,500 (1,462 cc, v4) = ₹35,970. Example sources: `01_Policy_Wording_Private_Car_v4.pdf, clauses C3 and C5`.
+- 2026-12-18 · DB: 1,150 claims; referred 70 (B1 matches), settled 755, assessed 87, approved 60, rejected 71, intimated 53, surveyed 54.
+- 2026-12-18 · `_archive/` holds a v6 DRAFT wording and a 2025 FAQ: treat as draft/stale, never as the rule in force.
+- 2026-12-18 · Hidden test changes `DATA_DIR`: ingestion must be generic.
+- 2026-12-18 · Scorer needs one source string with file + clause for † scenarios: chunk by clause, not by page.
