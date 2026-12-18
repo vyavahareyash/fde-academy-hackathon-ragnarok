@@ -66,7 +66,7 @@ Status: `todo` · `wip` · `pass` · `fail`. Points in brackets. Total 114 (110 
 | **2026/41 (scan, no text)** | 1 Dec | West-3 (Pune/Kolhapur/Satara) rain losses **20–30 Nov 2026: 30-day intimation**; payable ≤₹50,000 may settle on photos; E4 still applies | **D8** |
 | 2026/42 | 4 Dec | outage 3 Dec 11–16h: emailed claim intimated at email time | in force |
 | 2026/43 | 10 Dec | **collision photo limit ₹60,000 from 14 Dec**; flood West-3 → 41 ¶3; manual 4.6/4.7 still bind | **F7 answer** |
-| **2026/44 (scan WITH noisy OCR layer: "lnsurance", "Reg1on", "clalms")** | 11 Dec | West-3 flood claims intimated 1 Dec 2026 – 30 Jan 2027: **Exec ≤₹1,60,000, Mgr to ₹5,00,000**; applies to every approval on/after 11 Dec even if intimated earlier; CTL → Head | **E1b** |
+| **2026/44 (scan WITH noisy OCR layer: "lnsurance", "Reg1on", "clalms")** | 11 Dec | West-3 flood claims intimated 1 Dec 2026 – 30 Jan 2027: **Exec ≤₹1,00,000 per the image (the text layer wrongly says 1,60,000)**, Mgr to ₹5,00,000; applies to every approval on/after 11 Dec even if intimated earlier; CTL → Head | **E1b** |
 
 ### Supporting records
 | File | Reader | Tier | Notes |
@@ -197,6 +197,8 @@ Status: `todo` · `wip` · `pass` · `fail`. Points in brackets. Total 114 (110 
 
 ## Findings log
 Newest first. What we learned about the data, the rules, or adversarial content.
+
+- 2026-12-18 · **Circular 44: the scan image says Exec ≤ ₹1,00,000; its embedded OCR text layer says ₹1,60,000 (wrong).** E1b (₹1,09,200 → Claims Manager) only works if we OCR the image instead of trusting the layer. Rule: for a page that is a full-page image, OCR the image; when its numbers disagree with the text layer, the image wins.
 
 - 2026-12-18 · B4 worked example (pack p.7), use as the calculator's first test: parts ₹37,500, depreciation −₹6,030 (metal 10% at 24 months, plastic mirror 40% in v4), labour +₹6,000, consumables ₹1,800 not paid (no CON add-on), compulsory deductible −₹1,500 (1,462 cc, v4) = ₹35,970. Example sources: `01_Policy_Wording_Private_Car_v4.pdf, clauses C3 and C5`.
 - 2026-12-18 · DB: 1,150 claims; referred 70 (B1 matches), settled 755, assessed 87, approved 60, rejected 71, intimated 53, surveyed 54.

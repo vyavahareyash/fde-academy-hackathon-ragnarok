@@ -205,7 +205,7 @@ Inputs come from the DB (claim, its items, its policy, other claims on the polic
 **Approval authority** is decided by the payable amount (manual 8.2):
 - the base limits are in SOP §5
 - a CTL always goes to the Head of Claims
-- circulars in force for the claim's region and cause override the base limits on the approval date (circular 44: West-3 flood claims intimated from 1 Dec 2026 to 30 Jan 2027, executive limit ₹1,60,000)
+- circulars in force for the claim's region and cause override the base limits on the approval date (circular 44: West-3 flood claims intimated from 1 Dec 2026 to 30 Jan 2027, executive limit ₹1,00,000 as printed in the image; its OCR text layer wrongly reads ₹1,60,000)
 - regional memos apply only in their own region
 
 **Other rule helpers:**
