@@ -25,3 +25,9 @@
 ## Anything else you measured (optional)
 
 [Answer time, cost per answer, OCR accuracy, or a RAGAS, DeepEval or promptfoo run.]
+
+## Run log
+
+| Time | Commit | What changed | Points (of 110) | Median ms | Note |
+|---|---|---|---|---|---|
+| 18 Dec 23:2x | e046f08 | Starter baseline: page-level BM25 over text PDFs and Markdown, top 4 pages, one LLM call | 8 (L1 0/7, L2 2/28, L3 6/51, L4 0/24) | ~5,000 | F2, F3, F7 pass by luck of the answer text. 13 of 53 replies were "No model is configured" (empty content from gpt-oss-20b or the rate limit). Never sets `value`, never refuses, never queries the DB, cites "page N" so every † scenario fails |

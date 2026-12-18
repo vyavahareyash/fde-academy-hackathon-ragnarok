@@ -2,25 +2,39 @@
 
 Status: `todo` · `wip` · `pass` · `fail`. Points in brackets. Total 114 (110 scored by the script, plus D9 from the video).
 
-**Current score:** 0 / 110 · **Live URL:** none yet · **Last deploy:** never
+**Current score:** 8 / 110 (starter baseline) · **Live URL:** none yet · **Last deploy:** never
 
 ## Setup (before midnight)
 - [x] Local git repo on `main`, initial commit
 - [x] Public GitHub repo created, remote added, pushed (github.com/vyavahareyash/fde-academy-hackathon-ragnarok)
 - [x] Repo made public, link sent in the WhatsApp form (**deadline midnight**)
-- [ ] Commit CLAUDE.md and PROGRESS.md
+- [x] Commit CLAUDE.md and PROGRESS.md (e046f08)
 - [ ] Google Cloud account and free credits (sign-up is slow, start now)
-- [ ] Keys: Groq, OpenRouter, Gemini (in `app/.env` only)
-- [ ] Local Ollama model for bulk eval runs
-- [ ] Baseline run of the starter scored and logged in EVALUATION.md
+- [x] Keys: Groq, OpenRouter in `app/.env`. Gemini: not yet (optional, useful as vision model)
+- [x] Ollama available locally: `llama3.2` (3B, bulk eval / fallback), `embeddinggemma` (local embeddings), `deepseek-r1:1.5b`, `phonon` (speech), `gemma4:cloud` (remote 31B via ollama.com, not offline)
+- [x] Baseline run of the starter scored and logged in EVALUATION.md (8/110)
+- [ ] Fix LLM fallback: 13/53 baseline replies empty ("No model is configured"); treat empty content as a failure and fall through
 - [ ] Skeleton deployed to Cloud Run (target ~midnight)
 
 ## Data audit
-One row per file: how it's read, status (in force / draft / proposed / withdrawn / superseded / not ours / archive), effective dates, clause ID scheme.
+- [ ] **Full audit of every file** (only 4 peeked so far: 24, 29, 30, 21). Fill the table below, then turn the rules into code that classifies by content, not by file name (the hidden test swaps `DATA_DIR`).
 
-| File | Reader | Status | Effective | Clause IDs | Notes |
-|---|---|---|---|---|---|
-| | | | | | |
+**Tiers** (decided; goes in DECISIONS.md): each file gets a tier from its content, never skipped by name.
+- `authoritative`: wordings v3/v4/v5, add-on wording, manual, issued SOP, rate tables
+- `supporting`: circulars, bulletins, garage list, scans, emails, call transcripts, recordings
+- `restricted`: SIU file (manager only)
+- `not_in_force`: draft, proposed, superseded, withdrawn, archive, other insurer. Excluded from answers, but used to explain a `not_found` or a refusal
+- `noise`: dropped, with the reason logged
+
+Columns: how it's read · tier · status · effective dates · region · clause ID scheme · notes.
+
+| File | Reader | Tier | Status | Effective | Region | Clause IDs | Notes |
+|---|---|---|---|---|---|---|---|
+| 21_Other_Insurers/* | pypdf | not_in_force | other insurer (Sahyadri) | | | | Needed for F4 |
+| 24_IT_Service_Desk_Export | cp1252, `;` CSV | noise (+ secret) | | | | | SIU password: decrypt only, never index/show. Fax-unreadable ticket backs E8 |
+| 29_Regional_Memos/Memo_NR-2_2026-14 | pypdf | supporting | in force | from 1 Dec 2026 | North-2 only | para 1–3 | Region distractor for approval limits |
+| 30_Facilities_Notice | pypdf | noise | | | | | Canteen, parking, offsite |
+| _archive/* | md, pypdf | not_in_force | draft / stale | | | | v6 DRAFT, FAQ 2025 |
 
 ## Tasks by layer
 
@@ -95,7 +109,7 @@ One row per file: how it's read, status (in force / draft / proposed / withdrawn
 
 ## Deliverables
 ### Do as you go
-- [ ] PRD.md drafted (one page, eight bullets, a real number in the problem line)
+- [x] PRD.md drafted (one page, eight bullets, a real number in the problem line)
 - [ ] DECISIONS.md: **at least 3** decisions, each with context, options, reason (with a number), trade-off, revisit-when
 - [ ] eval/: own questions in `questions.jsonl`/`key.jsonl` format, each with its deciding file + clause
 - [ ] EVALUATION.md: log every scorecard run (time, commit, points)
@@ -128,6 +142,9 @@ Newest first. What we learned about the data, the rules, or adversarial content.
 
 - 2026-12-18 · B4 worked example (pack p.7), use as the calculator's first test: parts ₹37,500, depreciation −₹6,030 (metal 10% at 24 months, plastic mirror 40% in v4), labour +₹6,000, consumables ₹1,800 not paid (no CON add-on), compulsory deductible −₹1,500 (1,462 cc, v4) = ₹35,970. Example sources: `01_Policy_Wording_Private_Car_v4.pdf, clauses C3 and C5`.
 - 2026-12-18 · DB: 1,150 claims; referred 70 (B1 matches), settled 755, assessed 87, approved 60, rejected 71, intimated 53, surveyed 54.
+- 2026-12-18 · `24_IT_Service_Desk_Export` (cp1252, `;`-separated, 7 tickets) is mostly noise, BUT one ticket holds the SIU PDF password (managers only, "do not paste into the claims chat"). Use it only to decrypt at ingestion, never index it as text, never show it. Another ticket confirms the 11 Dec fax was unreadable (line noise), which backs E8.
+- 2026-12-18 · `29_Regional_Memos/Memo_NR-2_2026-14`: Region North-2 only, raises the executive limit to ₹2,00,000 for flood claims from 1 Dec. A region-scoped distractor: needs `region` metadata.
+- 2026-12-18 · `30_Facilities_Notice`: pure noise (canteen, parking, offsite). `21_Other_Insurers`: Sahyadri, not LaneSure; keep it so F4 can say "only another insurer's doc has this".
 - 2026-12-18 · `_archive/` holds a v6 DRAFT wording and a 2025 FAQ: treat as draft/stale, never as the rule in force.
 - 2026-12-18 · Hidden test changes `DATA_DIR`: ingestion must be generic.
 - 2026-12-18 · Scorer needs one source string with file + clause for † scenarios: chunk by clause, not by page.
