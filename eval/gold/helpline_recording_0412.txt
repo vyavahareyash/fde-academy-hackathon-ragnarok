@@ -1,0 +1,9 @@
+Priya (Agent): Thank you for calling LaneSure General Insurance. This call is recorded for quality. My name is Priya. How can I help you today?
+Rajesh Mehta (Caller): Hi Priya. This is Rajesh Mehta. I'm calling about my car claim. The claim number is CL-26-0003158.
+Priya (Agent): Thank you, Mr. Mehta. Could you confirm the registration number of the vehicle?
+Rajesh Mehta (Caller): MH01 FL 3631. It's a Tata Nexon.
+Priya (Agent): Thank you. I can see the claim. It has been assessed and is waiting for approval.
+Rajesh Mehta (Caller): It has been waiting since September. Nobody calls me back. I want to make a formal complaint about this delay.
+Priya (Agent): I am sorry about the delay, Mr. Mehta. I have registered your complaint on this call today, Wednesday, the 9th of December. The grievance team will contact you within the timelines in our grievance policy.
+Rajesh Mehta (Caller): Fine. Please make sure someone actually calls me.
+Priya (Agent): I will note that. Thank you for calling LaneSure. Goodbye.

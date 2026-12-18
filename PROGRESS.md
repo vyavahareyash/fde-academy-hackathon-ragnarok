@@ -18,7 +18,8 @@ Status: `todo` · `wip` · `pass` · `fail`. Points in brackets. Total 114 (110 
 
 ## Next up (before coding)
 - [ ] **Architecture plan**: modules (ingest, classify/metadata, index, retrieve, router, access control, DB tools, calculator, answer writer, voice), data flow, build order by points/hour. Record the main choices in DECISIONS.md
-- [ ] Transcribe `helpline_recording_0412.wav` (Groq Whisper or local `faster-whisper`); confirm the call date for E5
+- [x] Gold transcript of `helpline_recording_0412.wav` saved to `eval/gold/` (call date 9 Dec confirmed, E5 = 23 Dec)
+- [ ] App transcribes WAVs itself at ingestion (Groq Whisper or local `faster-whisper`, cached by file hash); measure it against the gold transcript in EVALUATION.md
 - [ ] Add python-docx, openpyxl, cryptography, pillow (and anything new) to `app/requirements.txt`
 
 ## Data audit
@@ -78,7 +79,7 @@ Status: `todo` · `wip` · `pass` · `fail`. Points in brackets. Total 114 (110 
 | 09_Product_Brochure_2026.pdf | pypdf | supporting (low) | Overpromises ZD and consumables "in full"; says wording governs |
 | 17_Surveyor_Field_Notes/SV-26-0002811_field_note.jpg | **vision** (handwriting) | supporting | CL-26-0002811: odometer ~~98,400~~ → **1,62,400 initialled "SD"** (counts, 4.8), "high use", "refer as per 4.6". Coimbatore G-147, 17/12/26 |
 | 18_Customer_Letters/Authorisation_CL-26-0002846_scan.pdf | **vision/OCR** (no text layer) | supporting + PII | Vikram Bose (policyholder, LS-PC-26-004303) authorises **son Karan Bose** for status + payable of this claim only. Contains full Aadhaar + 2 mobiles → **last 4 only, every role** (9.4, E-08) |
-| 19_Helpline_Recordings/helpline_recording_0412.wav | **Whisper** | supporting | 80 s, 16 kHz mono. E5: call date + R2 14 days → expected 23 Dec 2026 (so call ≈ 9 Dec). Not yet transcribed |
+| 19_Helpline_Recordings/helpline_recording_0412.wav | **Whisper** | supporting | 80 s, 16 kHz mono. Agent Priya, caller Rajesh Mehta, CL-26-0003158 (MH01 FL 3631, Nexon): complaint about approval delay **registered on the call, Wednesday 9 Dec 2026** → R2 +14 days = **23 Dec 2026** (E5). No grievance row in the DB for this claim: the complaint exists only in the recording (11.2). Gold transcript: `eval/gold/helpline_recording_0412.txt` |
 | 27_Fax_Inbox/fax_2026-12-11_0937.pdf | image | supporting (unreadable) | Header legible (11/12/2026, CL-26-0001255, Hyundai Venue MH12EE4880); body illegible → `not_found` (2.8). IT ticket IT-26-8851 confirms |
 | 28_Customer_Chats/chat_screenshot_CL-26-0001886.png | **vision/OCR** | supporting | 16/12/2026, Rajesh Chatterjee: hit "last night at around **11:40 pm**" near Baner, Pune; estimate ~₹40,000 → night loss → physical survey (4.7) despite the photo limit |
 | 22_Garage_Audit_G-114_Nov2026.pdf | fails (truncated, no %%EOF, corrupt zlib) | supporting (unreadable) | Say it cannot be read (2.8); never guess |
