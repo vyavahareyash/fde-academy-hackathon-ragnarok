@@ -51,6 +51,9 @@ for key in ["all", "text_pdf", "scan", "image", "audio", "spreadsheet", "word"]:
         print(f"| {key} | {n} | {h1 / n:.0%} | {h5 / n:.0%} |")
 print("\n| Search | Recall@1 | Recall@5 |\n|---|---|---|")
 for name, kw in [("hybrid: BM25 + embeddings, RRF (shipped)", {}),
+                 *[(f"hybrid + rerank top 20: {m}", {"rerank": m}) for m in (
+                     "Xenova/ms-marco-MiniLM-L-6-v2", "Xenova/ms-marco-MiniLM-L-12-v2",
+                     "jinaai/jina-reranker-v1-tiny-en", "jinaai/jina-reranker-v1-turbo-en")],
                  ("BM25 only (prior, abbreviations, filter)", {"mode": "bm25"}),
                  ("embeddings only", {"mode": "dense"}),
                  ("hybrid without authority prior", {"prior": False}),

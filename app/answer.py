@@ -16,6 +16,7 @@ import policy
 import understand
 from calc import consumables_payable
 from classify import MONTHS, parse_date
+import index
 from index import Filter
 
 
@@ -196,9 +197,10 @@ def h_rule_lookup(slots, user, kb, ctx):
     query = ctx["question"] if ctx["topic"] == ctx["question"] else f"{ctx['question']}\n{ctx['topic']}"
     named = _named_versions(ctx["question"], kb)
     if len(named) >= 2:  # "between version 4 and version 5": read each version named, not only the governing one
-        hits = [c for v in named for c in kb.index.search(query, k=3, f=dataclasses.replace(f, version=v))]
+        hits = [c for v in named for c in kb.index.search(query, k=3, f=dataclasses.replace(f, version=v),
+                                                          rerank=index.RERANK_MODEL)]
     else:
-        hits = kb.index.search(query, k=6, f=f)
+        hits = kb.index.search(query, k=6, f=f, rerank=index.RERANK_MODEL)
     seen = {c.id for c in hits}
     extra = [c for c in kb.index.search(query, k=3, f=Filter(user["role"], include_not_in_force=True))
              if c.id not in seen and c.meta["tier"] == "not_in_force"][:2]
@@ -208,6 +210,8 @@ def h_rule_lookup(slots, user, kb, ctx):
     if len(other := _other_insurer_only(ctx["question"], kb, f)) >= 2:  # one rare word is chance; two is a topic
         return Result(f"LaneSure's documents do not cover this. Only another insurer's document mentions "
                       f"\"{other[0]}\", and it never decides a LaneSure answer (manual 2.7).", "not_found", [])
+    if not names_record and (rel := index.relevance(query, hits[:5])) is not None and rel < index.RELEVANCE_FLOOR:
+        return Result("LaneSure's documents do not answer this: no rule in force is about it.", "not_found", [])
     data = "\n\n".join(f"[{i}] {_label(c)}\n{policy.mask(c.text[:1400], user['role'])}" for i, c in enumerate(chunks, 1))
     governs = (f"GOVERNING WORDING: the policy started on {start.day} {start:%B %Y}, so policy wording version "
                f"{w.version} governs (clause A2).\n") if w else ""
@@ -257,7 +261,7 @@ def _start(policy):
 def h_claim_payable(slots, user, kb, ctx):
     c, q = ctx["claim"], ctx["question"].lower()
     paid = kb.db.payments(c["claim_no"])
-    if paid and re.search(r"\bwas paid|been paid|paid out|did .* pay\b", q):
+    if paid and re.search(r"\bwas paid|been paid|paid out|did .* pay\b|\b(diya|aaya|mila|received|credited)\b", q):
         total = sum(p["amount"] for p in paid)
         return Result(f"LaneSure has paid {fmt_amount(total)} on claim {c['claim_no']}.", total,
                       ["database: payments, claims"])

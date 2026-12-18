@@ -2,7 +2,7 @@
 
 Status: `todo` · `wip` · `pass` · `fail`. Points in brackets. Total 114 (110 scored by the script, plus D9 from the video).
 
-**Current score:** 110 / 110 local, 108 / 110 live (19 Dec) · **Live URL:** https://ragnarok.533bc4bx10x1e.ap-southeast-2.cs.amazonlightsail.com · **Last deploy:** 19 Dec, AWS Lightsail (ap-southeast-2), image :ragnarok.app.19 from f60ff15 · **Unseen:** 142 / 167 with models (local, model router; not yet deployed)
+**Current score:** 110 / 110 local, 108 / 110 live (19 Dec) · **Live URL:** https://ragnarok.533bc4bx10x1e.ap-southeast-2.cs.amazonlightsail.com · **Last deploy:** 19 Dec, AWS Lightsail (ap-southeast-2), image :ragnarok.app.19 from f60ff15 · **Unseen (dev):** 143 / 167 · **Sealed held-out:** 48 / 92 (52%) with models (local, model router; not yet deployed)
 
 ## Setup (before midnight)
 - [x] Local git repo on `main`, initial commit

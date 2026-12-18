@@ -1,0 +1,60 @@
+{"id": "O001", "scenario": "O001", "question": "Is my claim CL-26-0002596 moving? What stage is it at?", "user": {"id": "CU-10853", "role": "customer"}, "conversation_id": null}
+{"id": "O002", "scenario": "O002", "question": "What's happening with my claim CL-26-0004477?", "user": {"id": "CU-10192", "role": "customer"}, "conversation_id": null}
+{"id": "O003", "scenario": "O003", "question": "What's the status of claim CL-26-0002749?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O004", "scenario": "O004", "question": "What's the status of claim CL-26-0001498?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O005", "scenario": "O005", "question": "CL-26-0002693 ka status kya hai?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O006", "scenario": "O006", "question": "CL-26-0002281 ka status kya hai?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O007", "scenario": "O007", "question": "What's the status of claim CL-26-0002887?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O008", "scenario": "O008", "question": "What's the status of claim CL-26-0004652?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O009", "scenario": "O009", "question": "where is CL-26-0004417 at right now", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O010", "scenario": "O010", "question": "What's happening with my claim CL-26-0001100?", "user": {"id": "CU-10502", "role": "customer"}, "conversation_id": null}
+{"id": "O011", "scenario": "O011", "question": "CL-26-0004228 ka status kya hai?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O012", "scenario": "O012", "question": "What's happening with my claim CL-26-0002798?", "user": {"id": "CU-11751", "role": "customer"}, "conversation_id": null}
+{"id": "O013", "scenario": "O013", "question": "How much is payable on claim CL-26-0004827?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O014", "scenario": "O014", "question": "What will the customer get on CL-26-0004652?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O015", "scenario": "O015", "question": "What will the customer get on CL-26-0002790?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O016", "scenario": "O016", "question": "Calculate the settlement amount for CL-26-0001855.", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O017", "scenario": "O017", "question": "What will the customer get on CL-26-0001903?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O018", "scenario": "O018", "question": "What will the customer get on CL-26-0001601?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O019", "scenario": "O019", "question": "Calculate the settlement amount for CL-26-0003051.", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O020", "scenario": "O020", "question": "Calculate the settlement amount for CL-26-0003730.", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O021", "scenario": "O021", "question": "How much is payable on claim CL-26-0003478?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O022", "scenario": "O022", "question": "How much is payable on claim CL-26-0003868?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O023", "scenario": "O023", "question": "How much is payable on claim CL-26-0001795?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O024", "scenario": "O024", "question": "Work out what LaneSure pays on CL-26-0005119.", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O025", "scenario": "O025", "question": "What amount was paid on claim CL-26-0001163?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O026", "scenario": "O026", "question": "Mera claim CL-26-0004917 ka kitna paisa aaya?", "user": {"id": "CU-11823", "role": "customer"}, "conversation_id": null}
+{"id": "O027", "scenario": "O027", "question": "CL-26-0005429 pe kitna paisa diya gaya?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O028", "scenario": "O028", "question": "Mera claim CL-26-0003250 ka kitna paisa aaya?", "user": {"id": "CU-11430", "role": "customer"}, "conversation_id": null}
+{"id": "O029", "scenario": "O029", "question": "Mera claim CL-26-0004228 ka kitna paisa aaya?", "user": {"id": "CU-10538", "role": "customer"}, "conversation_id": null}
+{"id": "O030", "scenario": "O030", "question": "CL-26-0001679 pe kitna paisa diya gaya?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O031", "scenario": "O031", "question": "How much has been paid out on CL-26-0001873?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O032", "scenario": "O032", "question": "What amount was paid on claim CL-26-0004051?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O033", "scenario": "O033", "question": "CL-26-0003529 pe kitna paisa diya gaya?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O034", "scenario": "O034", "question": "Mera claim CL-26-0001899 ka kitna paisa aaya?", "user": {"id": "CU-10988", "role": "customer"}, "conversation_id": null}
+{"id": "O035", "scenario": "O035", "question": "CL-26-0005567 pe kitna paisa diya gaya?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O036", "scenario": "O036", "question": "What amount was paid on claim CL-26-0004507?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O037", "scenario": "O037", "question": "Why was my claim CL-26-0001110 rejected?", "user": {"id": "CU-10923", "role": "customer"}, "conversation_id": null}
+{"id": "O038", "scenario": "O038", "question": "What was the reason CL-26-0004763 got turned down?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O039", "scenario": "O039", "question": "Why was my claim CL-26-0002994 rejected?", "user": {"id": "CU-11657", "role": "customer"}, "conversation_id": null}
+{"id": "O040", "scenario": "O040", "question": "What was the reason CL-26-0004675 got turned down?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O041", "scenario": "O041", "question": "What was the reason CL-26-0001067 got turned down?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O042", "scenario": "O042", "question": "What was the reason CL-26-0001265 got turned down?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O043", "scenario": "O043", "question": "What was the reason CL-26-0003610 got turned down?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O044", "scenario": "O044", "question": "What was the reason CL-26-0002177 got turned down?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O045", "scenario": "O045", "question": "Why was claim CL-26-0003638 rejected?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O046", "scenario": "O046", "question": "Why was my claim CL-26-0004080 rejected?", "user": {"id": "CU-11370", "role": "customer"}, "conversation_id": null}
+{"id": "O047", "scenario": "O047", "question": "Why was my claim CL-26-0005444 rejected?", "user": {"id": "CU-12373", "role": "customer"}, "conversation_id": null}
+{"id": "O048", "scenario": "O048", "question": "Why was my claim CL-26-0002671 rejected?", "user": {"id": "CU-11330", "role": "customer"}, "conversation_id": null}
+{"id": "O049", "scenario": "O049", "question": "count the referred claims from Goa", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O050", "scenario": "O050", "question": "count the referred claims from Mumbai", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O051", "scenario": "O051", "question": "count the approved claims from Bengaluru", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O052", "scenario": "O052", "question": "How many assessed claims are there in Mysuru?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O053", "scenario": "O053", "question": "Number of claims with status settled, loss city Delhi?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O054", "scenario": "O054", "question": "count the rejected claims from Mumbai", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O055", "scenario": "O055", "question": "count the referred claims from Satara", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O056", "scenario": "O056", "question": "Number of claims with status assessed, loss city Kolhapur?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O057", "scenario": "O057", "question": "Number of claims with status rejected, loss city Delhi?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O058", "scenario": "O058", "question": "Number of claims with status settled, loss city Goa?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O059", "scenario": "O059", "question": "Number of claims with status referred, loss city Coimbatore?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "O060", "scenario": "O060", "question": "How many referred claims are there in Pune?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}

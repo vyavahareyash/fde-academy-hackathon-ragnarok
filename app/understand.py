@@ -83,7 +83,7 @@ KEYWORDS = [  # (intent, pattern) in priority order; used when no model answers
     ("claim_field", r"phone|mobile|e-?mail|contact|odometer|remarks|time .*loss|what time|"
                     r"surveyor('?s)? (note|comment|observation|finding)|what did the surveyor"),
     ("claim_payable", r"\b(pay|paid|owe|owed|payable|payout|settlement|admissible|receive)\b|"
-                      r"how much (will|would|do|does|did|is|am|can|should)\b|what (will|would) (i|we|he|she|they) get|"
+                      r"how much (will|would|do|does|did|is|am|can|should)\b|what (will|would) (i|we|he|she|they|the \w+) get|\bpaisa\b|kitna (milega|mila|aaya|diya)|"
                       r"\bcalculat|\bcomput|work out|\bamount\b"),
     ("depreciation_rate", r"depreciat|katega"),
     ("claim_status", r"\bstatus\b|where is my|where'?s my|what'?s happening|happening with|my claim at\b|"

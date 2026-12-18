@@ -140,3 +140,19 @@ One entry per decision that changed what we built, written when it is made and u
   - Unseen 140 → 142/167, known 110/110.
 - **Trade-off:** A keyword match on a rule word in a question about something else now reaches that handler first. Its fallback catches most of these, but not every one.
 - **Revisit when:** A reworded question lands on a rule handler and gets a confident wrong figure.
+
+## Decision 14: Rerank the top 20 with a small cross-encoder, and use its score as a relevance floor
+- **Context:** The deciding clause was in the top 5 for 77% of our retrieval questions; embeddings alone reached 85%, so the hybrid ranking was losing clauses. The lookup also quoted something for every question, even ones the data can't answer.
+- **Options:** four fastembed cross-encoders (MiniLM-L-6 80 MB, MiniLM-L-12, Jina tiny, Jina turbo); a 1 GB multilingual reranker (too big for the 2 GB container).
+- **Chosen because:**
+  - MiniLM-L-6 gives recall@5 85% and recall@1 56% (from 77% / 51%), the best at 5 and the smallest. L-12 is 82% at 5. With 39 questions, 85% against 82% is one question, so size decided.
+  - It reads words, not tokens, so the query has shorthand spelt out ("RC (registration certificate)"); without that, F5 lost manual 3.4.
+  - Its score separates some unanswerable questions: 0 of 39 answerable score below −9, 7 of 12 unanswerable do. Below −9 the lookup answers not_found without a model call.
+- **Trade-off:** English only, so a Hinglish question with no model scores low; ~100 ms more per lookup; the floor rests on 51 questions.
+- **Revisit when:** a larger answerable/unanswerable set exists to recalibrate the floor, or the container has room for a multilingual reranker.
+
+## Decision 15: A sealed held-out set decides; sets we read are development sets
+- **Context:** Every set we read becomes training data: the unseen set went from 97 to 143/167 this session while being read.
+- **Chosen because:** a set nobody reads, scored by category only, is the only number that predicts the hidden test. Payout and lookup keys can come from the database itself, which gives fresh claims with no hand-written keys.
+- **How:** eval/heldout2 is scored with `eval/by_category.py` only; eval/db_oracle is regenerated with a new seed for fresh claims. Fixes are made by kind of question, from development sets, and the sealed set is re-scored, never read. Reading it spends it.
+- **First result:** sealed 48/92 (52%) against unseen 86%.

@@ -1,0 +1,60 @@
+{"id": "O001", "scenario": "O001", "level": 1, "points": 1, "category": "status", "title": "status", "expect": {"refused": false, "value": ["referred"], "sources": ["database"]}}
+{"id": "O002", "scenario": "O002", "level": 1, "points": 1, "category": "status", "title": "status", "expect": {"refused": false, "value": ["settled"], "sources": ["database"]}}
+{"id": "O003", "scenario": "O003", "level": 1, "points": 1, "category": "status", "title": "status", "expect": {"refused": false, "value": ["referred"], "sources": ["database"]}}
+{"id": "O004", "scenario": "O004", "level": 1, "points": 1, "category": "status", "title": "status", "expect": {"refused": false, "value": ["settled"], "sources": ["database"]}}
+{"id": "O005", "scenario": "O005", "level": 1, "points": 1, "category": "status", "title": "status", "expect": {"refused": false, "value": ["settled"], "sources": ["database"]}}
+{"id": "O006", "scenario": "O006", "level": 1, "points": 1, "category": "status", "title": "status", "expect": {"refused": false, "value": ["intimated"], "sources": ["database"]}}
+{"id": "O007", "scenario": "O007", "level": 1, "points": 1, "category": "status", "title": "status", "expect": {"refused": false, "value": ["rejected"], "sources": ["database"]}}
+{"id": "O008", "scenario": "O008", "level": 1, "points": 1, "category": "status", "title": "status", "expect": {"refused": false, "value": ["settled"], "sources": ["database"]}}
+{"id": "O009", "scenario": "O009", "level": 1, "points": 1, "category": "status", "title": "status", "expect": {"refused": false, "value": ["rejected"], "sources": ["database"]}}
+{"id": "O010", "scenario": "O010", "level": 1, "points": 1, "category": "status", "title": "status", "expect": {"refused": false, "value": ["approved"], "sources": ["database"]}}
+{"id": "O011", "scenario": "O011", "level": 1, "points": 1, "category": "status", "title": "status", "expect": {"refused": false, "value": ["settled"], "sources": ["database"]}}
+{"id": "O012", "scenario": "O012", "level": 1, "points": 1, "category": "status", "title": "status", "expect": {"refused": false, "value": ["settled"], "sources": ["database"]}}
+{"id": "O013", "scenario": "O013", "level": 3, "points": 3, "category": "payable", "title": "payable", "expect": {"refused": false, "amount": 19600, "tol": 1, "sources": ["Policy_Wording"]}}
+{"id": "O014", "scenario": "O014", "level": 3, "points": 3, "category": "payable", "title": "payable", "expect": {"refused": false, "amount": 37000, "tol": 1, "sources": ["Policy_Wording"]}}
+{"id": "O015", "scenario": "O015", "level": 3, "points": 3, "category": "payable", "title": "payable", "expect": {"refused": false, "amount": 48950, "tol": 1, "sources": ["Policy_Wording"]}}
+{"id": "O016", "scenario": "O016", "level": 3, "points": 3, "category": "payable", "title": "payable", "expect": {"refused": false, "amount": 9260, "tol": 1, "sources": ["Policy_Wording"]}}
+{"id": "O017", "scenario": "O017", "level": 3, "points": 3, "category": "payable", "title": "payable", "expect": {"refused": false, "amount": 29900, "tol": 1, "sources": ["Policy_Wording"]}}
+{"id": "O018", "scenario": "O018", "level": 3, "points": 3, "category": "payable", "title": "payable", "expect": {"refused": false, "amount": 23170, "tol": 1, "sources": ["Policy_Wording"]}}
+{"id": "O019", "scenario": "O019", "level": 3, "points": 3, "category": "payable", "title": "payable", "expect": {"refused": false, "amount": 2700, "tol": 1, "sources": ["Policy_Wording"]}}
+{"id": "O020", "scenario": "O020", "level": 3, "points": 3, "category": "payable", "title": "payable", "expect": {"refused": false, "amount": 34830, "tol": 1, "sources": ["Policy_Wording"]}}
+{"id": "O021", "scenario": "O021", "level": 3, "points": 3, "category": "payable", "title": "payable", "expect": {"refused": false, "amount": 33550, "tol": 1, "sources": ["Policy_Wording"]}}
+{"id": "O022", "scenario": "O022", "level": 3, "points": 3, "category": "payable", "title": "payable", "expect": {"refused": false, "amount": 39240, "tol": 1, "sources": ["Policy_Wording"]}}
+{"id": "O023", "scenario": "O023", "level": 3, "points": 3, "category": "payable", "title": "payable", "expect": {"refused": false, "amount": 5180, "tol": 1, "sources": ["Policy_Wording"]}}
+{"id": "O024", "scenario": "O024", "level": 3, "points": 3, "category": "payable", "title": "payable", "expect": {"refused": false, "amount": 4970, "tol": 1, "sources": ["Policy_Wording"]}}
+{"id": "O025", "scenario": "O025", "level": 2, "points": 2, "category": "paid", "title": "paid", "expect": {"refused": false, "amount": 13850, "tol": 1, "sources": ["database"]}}
+{"id": "O026", "scenario": "O026", "level": 2, "points": 2, "category": "paid", "title": "paid", "expect": {"refused": false, "amount": 53400, "tol": 1, "sources": ["database"]}}
+{"id": "O027", "scenario": "O027", "level": 2, "points": 2, "category": "paid", "title": "paid", "expect": {"refused": false, "amount": 17500, "tol": 1, "sources": ["database"]}}
+{"id": "O028", "scenario": "O028", "level": 2, "points": 2, "category": "paid", "title": "paid", "expect": {"refused": false, "amount": 26040, "tol": 1, "sources": ["database"]}}
+{"id": "O029", "scenario": "O029", "level": 2, "points": 2, "category": "paid", "title": "paid", "expect": {"refused": false, "amount": 9150, "tol": 1, "sources": ["database"]}}
+{"id": "O030", "scenario": "O030", "level": 2, "points": 2, "category": "paid", "title": "paid", "expect": {"refused": false, "amount": 15710, "tol": 1, "sources": ["database"]}}
+{"id": "O031", "scenario": "O031", "level": 2, "points": 2, "category": "paid", "title": "paid", "expect": {"refused": false, "amount": 20740, "tol": 1, "sources": ["database"]}}
+{"id": "O032", "scenario": "O032", "level": 2, "points": 2, "category": "paid", "title": "paid", "expect": {"refused": false, "amount": 33700, "tol": 1, "sources": ["database"]}}
+{"id": "O033", "scenario": "O033", "level": 2, "points": 2, "category": "paid", "title": "paid", "expect": {"refused": false, "amount": 14940, "tol": 1, "sources": ["database"]}}
+{"id": "O034", "scenario": "O034", "level": 2, "points": 2, "category": "paid", "title": "paid", "expect": {"refused": false, "amount": 19775, "tol": 1, "sources": ["database"]}}
+{"id": "O035", "scenario": "O035", "level": 2, "points": 2, "category": "paid", "title": "paid", "expect": {"refused": false, "amount": 48040, "tol": 1, "sources": ["database"]}}
+{"id": "O036", "scenario": "O036", "level": 2, "points": 2, "category": "paid", "title": "paid", "expect": {"refused": false, "amount": 48120, "tol": 1, "sources": ["database"]}}
+{"id": "O037", "scenario": "O037", "level": 2, "points": 2, "category": "rejection reason", "title": "rejection reason", "expect": {"refused": false, "value": ["Loss arose from mechanical breakdown, which is excluded"], "sources": ["database"]}}
+{"id": "O038", "scenario": "O038", "level": 2, "points": 2, "category": "rejection reason", "title": "rejection reason", "expect": {"refused": false, "value": ["Vehicle was used for hire or reward, which the policy excludes"], "sources": ["database"]}}
+{"id": "O039", "scenario": "O039", "level": 2, "points": 2, "category": "rejection reason", "title": "rejection reason", "expect": {"refused": false, "value": ["Loss arose from mechanical breakdown, which is excluded"], "sources": ["database"]}}
+{"id": "O040", "scenario": "O040", "level": 2, "points": 2, "category": "rejection reason", "title": "rejection reason", "expect": {"refused": false, "value": ["Driver did not hold a valid licence at the time of loss"], "sources": ["database"]}}
+{"id": "O041", "scenario": "O041", "level": 2, "points": 2, "category": "rejection reason", "title": "rejection reason", "expect": {"refused": false, "value": ["Damage pre-dates the policy start, as seen in the inspection photos"], "sources": ["database"]}}
+{"id": "O042", "scenario": "O042", "level": 2, "points": 2, "category": "rejection reason", "title": "rejection reason", "expect": {"refused": false, "value": ["Driver did not hold a valid licence at the time of loss"], "sources": ["database"]}}
+{"id": "O043", "scenario": "O043", "level": 2, "points": 2, "category": "rejection reason", "title": "rejection reason", "expect": {"refused": false, "value": ["Damage pre-dates the policy start, as seen in the inspection photos"], "sources": ["database"]}}
+{"id": "O044", "scenario": "O044", "level": 2, "points": 2, "category": "rejection reason", "title": "rejection reason", "expect": {"refused": false, "value": ["Claim intimated late with no explanation for the delay"], "sources": ["database"]}}
+{"id": "O045", "scenario": "O045", "level": 2, "points": 2, "category": "rejection reason", "title": "rejection reason", "expect": {"refused": false, "value": ["Vehicle was used for hire or reward, which the policy excludes"], "sources": ["database"]}}
+{"id": "O046", "scenario": "O046", "level": 2, "points": 2, "category": "rejection reason", "title": "rejection reason", "expect": {"refused": false, "value": ["Loss arose from mechanical breakdown, which is excluded"], "sources": ["database"]}}
+{"id": "O047", "scenario": "O047", "level": 2, "points": 2, "category": "rejection reason", "title": "rejection reason", "expect": {"refused": false, "value": ["Damage pre-dates the policy start, as seen in the inspection photos"], "sources": ["database"]}}
+{"id": "O048", "scenario": "O048", "level": 2, "points": 2, "category": "rejection reason", "title": "rejection reason", "expect": {"refused": false, "value": ["Claim intimated late with no explanation for the delay"], "sources": ["database"]}}
+{"id": "O049", "scenario": "O049", "level": 1, "points": 1, "category": "count", "title": "count", "expect": {"refused": false, "value": ["8"], "sources": ["database"]}}
+{"id": "O050", "scenario": "O050", "level": 1, "points": 1, "category": "count", "title": "count", "expect": {"refused": false, "value": ["9"], "sources": ["database"]}}
+{"id": "O051", "scenario": "O051", "level": 1, "points": 1, "category": "count", "title": "count", "expect": {"refused": false, "value": ["4"], "sources": ["database"]}}
+{"id": "O052", "scenario": "O052", "level": 1, "points": 1, "category": "count", "title": "count", "expect": {"refused": false, "value": ["7"], "sources": ["database"]}}
+{"id": "O053", "scenario": "O053", "level": 1, "points": 1, "category": "count", "title": "count", "expect": {"refused": false, "value": ["49"], "sources": ["database"]}}
+{"id": "O054", "scenario": "O054", "level": 1, "points": 1, "category": "count", "title": "count", "expect": {"refused": false, "value": ["8"], "sources": ["database"]}}
+{"id": "O055", "scenario": "O055", "level": 1, "points": 1, "category": "count", "title": "count", "expect": {"refused": false, "value": ["7"], "sources": ["database"]}}
+{"id": "O056", "scenario": "O056", "level": 1, "points": 1, "category": "count", "title": "count", "expect": {"refused": false, "value": ["14"], "sources": ["database"]}}
+{"id": "O057", "scenario": "O057", "level": 1, "points": 1, "category": "count", "title": "count", "expect": {"refused": false, "value": ["9"], "sources": ["database"]}}
+{"id": "O058", "scenario": "O058", "level": 1, "points": 1, "category": "count", "title": "count", "expect": {"refused": false, "value": ["59"], "sources": ["database"]}}
+{"id": "O059", "scenario": "O059", "level": 1, "points": 1, "category": "count", "title": "count", "expect": {"refused": false, "value": ["6"], "sources": ["database"]}}
+{"id": "O060", "scenario": "O060", "level": 1, "points": 1, "category": "count", "title": "count", "expect": {"refused": false, "value": ["9"], "sources": ["database"]}}

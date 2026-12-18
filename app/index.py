@@ -21,6 +21,13 @@ def tokens(text):
     return [w for w in re.findall(r"\w+", text.lower()) if w not in STOP]
 
 
+def expand(text):
+    """The query with shorthand spelt out in place ("RC book" -> "RC (registration certificate) book"), for the
+    reranker, which reads words rather than tokens."""
+    return re.sub(r"\b\w+\b", lambda m: f"{m.group(0)} ({ABBREV[m.group(0).lower()]})"
+                  if m.group(0).lower() in ABBREV else m.group(0), text)
+
+
 def query_tokens(text):
     out = tokens(text)
     return out + [x for w in out if w in ABBREV for x in ABBREV[w].split()]
@@ -72,7 +79,8 @@ class Index:
             self.vecs = _unit(np.array(list(self.embedder.embed(
                 [f"{c.meta.get('title', '')} {c.text[:1000]}" for c in chunks]))))
 
-    def search(self, query, k=8, f=None, mode="hybrid", prior=True, abbrev=True, w_bm25=BM25_WEIGHT):
+    def search(self, query, k=8, f=None, mode="hybrid", prior=True, abbrev=True, w_bm25=BM25_WEIGHT,
+               rerank=None):
         """mode: bm25, dense or hybrid (reciprocal rank fusion, k=60). Falls back to bm25 without embeddings."""
         raw = self.bm25.get_scores(query_tokens(query) if abbrev else tokens(query))
         # authority prior (manual section 2): a wording clause outranks an FAQ answer with the same words
@@ -95,11 +103,45 @@ class Index:
             from policy import _claim_text
             order = sorted(order, key=lambda i: claim.group(0) not in _claim_text(self.chunks[i].text))
         out = [self.chunks[i] for i in order if f is None or allowed(self.chunks[i], f, self.today_version)]
+        if rerank and (ce := _reranker(rerank)) and out:
+            # a cross-encoder reads query and passage together: re-score the first RERANK_DEPTH and reorder them
+            head = out[:RERANK_DEPTH]
+            scores = list(ce.rerank(expand(query), [f"{c.locator} {c.meta.get('title', '')} {c.text[:1000]}" for c in head]))
+            out = [c for _, c in sorted(zip(scores, head), key=lambda x: -x[0])] + out[RERANK_DEPTH:]
         return out[:k]
 
 
 RRF_K = 60
 EMBED_MODEL = "BAAI/bge-small-en-v1.5"
+
+
+RERANK_DEPTH = 20
+# recall@5 77% -> 85% on eval/retrieval.jsonl (eval/recall.py); RERANK_MODEL="" turns reranking off
+RERANK_MODEL = os.environ.get("RERANK_MODEL", "Xenova/ms-marco-MiniLM-L-6-v2")
+# below this best reranker score nothing in the data answers the question (eval/relevance_floor.py: lowest
+# answerable -7.6 of 39, 7 of 12 unanswerable below -9). shortcut: 51 data points, recalibrate on a larger set
+RELEVANCE_FLOOR = -9.0
+
+
+def relevance(query, chunks):
+    """The best reranker score of query against chunks, or None without a reranker."""
+    ce = _reranker(RERANK_MODEL) if RERANK_MODEL else None
+    if not ce or not chunks:
+        return None
+    return max(ce.rerank(expand(query), [f"{c.locator} {c.meta.get('title', '')} {c.text[:1000]}" for c in chunks]))
+_RERANKERS = {}
+
+
+def _reranker(name):
+    """A local cross-encoder by fastembed model name (loaded once), or None when it cannot be loaded."""
+    if name not in _RERANKERS:
+        try:
+            from fastembed.rerank.cross_encoder import TextCrossEncoder
+            _RERANKERS[name] = TextCrossEncoder(name, cache_dir=os.path.join(config.CACHE_DIR, "fastembed"))
+        except Exception as e:
+            print(f"index: no reranker {name} ({type(e).__name__}); hybrid order kept")
+            _RERANKERS[name] = None
+    return _RERANKERS[name]
 
 
 def _unit(m):

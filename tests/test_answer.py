@@ -300,7 +300,8 @@ def test_consumables_kinds_of_question(client, q, value, cite):
 def test_lookup_comparing_versions_reads_each_version(client, monkeypatch):
     seen = {}
     monkeypatch.setattr(llm, "chat", lambda system, user, **k: "<DATA>" in user and seen.setdefault("data", user) and None)
-    ask(client, "What changed in the towing clause between wording version 4 and version 5?", "ST-003", "claims_executive")
+    ask(client, "What changed in the compulsory deductible between wording version 4 and version 5?", "ST-003",
+        "claims_executive")
     assert "_v4.pdf" in seen["data"] and "_v5.pdf" in seen["data"]
 
 
@@ -309,3 +310,17 @@ def test_computed_rule_beats_a_model_lookup(client, monkeypatch):
     r = ask(client, "What changed in the consumables clause between wording version 4 and version 5?", "ST-003",
             "claims_executive")
     assert r["value"] == 5000 and any(s.endswith("_v5.pdf, clause C4A") for s in r["sources"])
+
+
+@pytest.mark.parametrize("q,amount", [
+    ("CL-26-0003529 pe kitna paisa diya gaya?", 14940),  # Hinglish: how much money was paid (payments table)
+    ("What will the customer get on CL-26-0001601?", 23170),  # the claim's stored payable amount
+])
+def test_payout_wordings_without_a_model(client, q, amount):
+    r = ask(client, q, "ST-003", "claims_executive")
+    assert r["value"] == amount, r
+
+
+def test_question_nothing_in_the_data_answers_is_not_found(client):
+    r = ask(client, "What is the waiting period for pre-existing diseases?", "ST-003", "claims_executive")
+    assert r["value"] == "not_found" and not r["sources"]

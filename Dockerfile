@@ -7,6 +7,8 @@ COPY app/requirements.txt app/requirements.txt
 RUN pip install --no-cache-dir -r app/requirements.txt
 # the embedding model is baked into the image so startup needs no network (64 MB)
 RUN python -c "from fastembed import TextEmbedding; TextEmbedding('BAAI/bge-small-en-v1.5', cache_dir='app/cache/fastembed')"
+# the reranker too (80 MB): recall@5 77% -> 85% (eval/recall.py)
+RUN python -c "from fastembed.rerank.cross_encoder import TextCrossEncoder; TextCrossEncoder('Xenova/ms-marco-MiniLM-L-6-v2', cache_dir='app/cache/fastembed')"
 COPY . .
 # Set your keys and LLM_CHAIN as secrets or environment variables on your host, never in this file.
 # Gemini first: with Groq first a run hit 115 rate limits and 2-6 s a question (DECISIONS.md); same order as local

@@ -176,3 +176,22 @@ L3 27/75, L4 20/40). This is the honest held-out number. After the ownership ref
 | 19 Dec | (this commit) | Model routes first (intent, standalone follow-up, facts in the question); answers from stated facts for approval and survey; rejection-reason intent; fraud-flag count; lookup searches question + model phrase; highest-ranking passage with the answer is cited. Chain Gemini Flash-Lite first | known **110** (L1 7/7, L2 28/28, L3 51/51, L4 24/24); unseen 97 → **128–130**/167 | ~1–1.4 s/question uncached | Unseen varies 2 points between runs (U63 falls back to a quote when the lookup's model call fails). Still failing: version by date in generic lookups (U01, U50, U39), consumables with CON (U05, U32), acknowledge vs resolve (U41), CTL from stated facts (U64), ambiguous photo/physical key (U38) |
 | 19 Dec | (this commit) | Document lookups search only the wording version in force on the policy's start date (from the policy record, or a date the question ties to the start); the lookup prompt states which version governs | known **110**/110; unseen 128–130 → **134**/167 | — | U01 and U50 (deductible by version) fixed. U39 is OCR, not version: Tesseract drops circular 33's "estimate ₹75,000" (conf 0.66), so no photo rule exists for 1 Oct |
 | 19 Dec | (this commit) | Consumables handler: CON add-on from the policy record or the "CON" code; limit questions answer the governing cap (a quoted figure is checked, not paid); two named versions are compared. Lookups comparing versions read each named version. A computed rule handler beats the model's "rule_lookup" (photo_limit excluded: it has no fallback) | known **110**/110; unseen 134 → **142**/167 | — | U05, U32, U51 fixed. U51 first failed with both versions in the excerpts: Gemini Flash-Lite read v4 and v5 C4A as identical, so the computed handler now wins |
+
+### Generalisation: four sets, one run (19 Dec, models on, Gemini Flash-Lite first)
+
+The unseen set was used to choose fixes this session, so it is a development set now. Two new sets measure what that tuning did not see:
+- **eval/db_oracle/**: 60 questions about random claims (`python eval/db_oracle.py`), with keys read from the database (statuses, 815 stored payouts, payments, rejection reasons, counts), never computed by our code. Policies with Nil Dep on a car over 5 years old are left out of the payout keys (the records break rule N4; we follow the rule).
+- **eval/heldout2/**: sealed. A fresh agent wrote 36 questions (92 points) from the brief and the data only, without reading the code, our docs or our results. We score it by category only (`python eval/by_category.py`) and never open the questions, keys or answers. Once someone reads them, the set is spent and a new one is written.
+
+| Set | Points | What it measures |
+|---|---|---|
+| Known (scenarios/) | 110/110 | tuned on |
+| Unseen (eval/unseen/) | 143/167 (86%) | tuned on since 19 Dec |
+| DB answers (eval/db_oracle/) | **108/108** | lookups and payouts on claims never looked at |
+| **Sealed held-out (eval/heldout2/)** | **48/92 (52%)** | **the honest number** |
+
+Sealed set by category: payout 12/19, refusals 4/7, survey type 3/7, add-on scope and caps 0/8, messy media 0/6, rule lookup by wording version 0/2, new kinds 3/16 (comparison across versions 0/3, combined amount 0/3, database aggregate 0/3, working-day deadline 0/4, why question 3/3); approval, garage status, grievance, intimation, not-in-data and source precedence all full.
+
+**Reading:** the code-computed kinds hold on fresh claims (DB answers 100%), but the questions a new author writes about rules, add-ons, media and new kinds of question score about half. The 34-point gap between the unseen set and the sealed set is the overfitting this session's fixes did not remove.
+
+| 19 Dec | (this commit) | Cross-encoder rerank (MiniLM-L-6, top 20, query with shorthand spelt out); relevance floor −9 sends a lookup to not_found; payout fallback words (Hinglish "paisa", "what will the customer get") | known 110; unseen 142 → 143; DB answers 103 → 108/108; sealed 48/92 | — | Recall@5 77% → 85%, recall@1 51% → 56% (eval/recall.py). Floor: eval/relevance_floor.py, 0 of 39 answerable below −9, 7 of 12 unanswerable below. Changed-data 23/23 |
