@@ -4,12 +4,17 @@ Handlers compute the value and choose the deciding sources; the model only phras
 import json
 import re
 import time
+from datetime import date
 from dataclasses import dataclass, field
 
+import calc
+import config
 import kb as kb_mod
 import llm
 import policy
 import understand
+from calc import consumables_payable
+from classify import MONTHS, parse_date
 from index import Filter
 
 
@@ -124,10 +129,208 @@ def h_rule_lookup(slots, user, kb, ctx):
     return Result("", None, [f"{c.file}, {c.locator}" for c in hits[:3]], chunks=hits, phrase=True)
 
 
+# ---------------- rule-backed handlers (Task 9) ----------------
+
+def _start(policy):
+    return date.fromisoformat(policy["start_date"])
+
+
+def h_claim_payable(slots, user, kb, ctx):
+    c, q = ctx["claim"], ctx["question"].lower()
+    paid = kb.db.payments(c["claim_no"])
+    if paid and re.search(r"\bwas paid|been paid|paid out|did .* pay\b", q):
+        total = sum(p["amount"] for p in paid)
+        return Result(f"LaneSure has paid {fmt_amount(total)} on claim {c['claim_no']}.", total,
+                      ["database: payments, claims"])
+    p = calc.payable(c["claim_no"], kb)
+    flags = (" Note: " + "; ".join(p.flags) + ".") if p.flags else ""
+    if ctx.get("letter"):  # an authorised person sees the amount and the status only (manual 9.6)
+        return Result(f"The payable amount on claim {c['claim_no']} is {fmt_amount(p.amount)}; its status is "
+                      f"{c['status']}.", p.amount, [ctx["letter"]] + p.sources[:2])
+    head = (f"LaneSure will pay {fmt_amount(p.amount)} on claim {c['claim_no']} under policy wording version "
+            f"{p.version}.")
+    return Result(head + " Working: " + " ".join(p.steps) + flags, p.amount, p.sources, keep=[fmt_amount(p.amount)])
+
+
+def h_approval_authority(slots, user, kb, ctx):
+    c = ctx["claim"]
+    p = calc.payable(c["claim_no"], kb)
+    amount = c["payable_amount"] if c.get("payable_amount") else p.amount
+    role, src = kb.rules.approver(amount, c, config.TODAY, p.ctl)
+    basis = "recorded payable amount" if c.get("payable_amount") else "assessed payable amount"
+    why = " It is a constructive total loss, which always goes to the Head of Claims." if p.ctl else ""
+    return Result(f"The {basis} on claim {c['claim_no']} is {fmt_amount(amount)}, so a {role} has the authority to "
+                  f"approve it (authority is decided by the payable amount on the day of approval, manual 8.1-8.2; "
+                  f"limits per {src[0]}).{why}", role, src + ["database: claims, claim_items, policies"])
+
+
+def h_intimation(slots, user, kb, ctx):
+    c = ctx["claim"]
+    w = kb.rules.wording_for(_start(kb.db.policy(c["policy_no"])))
+    ok, src = kb.rules.intimation_ok(c, w)
+    delay = (date.fromisoformat(c["intimation_date"]) - date.fromisoformat(c["loss_date"])).days
+    extra = f", within the relief period in {src[0]}" if ok and len(src) > 1 else ""
+    verdict = "was intimated on time" if ok else "was intimated late and goes to a Claims Manager"
+    return Result(f"Claim {c['claim_no']} {verdict}: loss on {c['loss_date']}, intimated on {c['intimation_date']} "
+                  f"({delay} days later); wording v{w.version} allows {w.intimation}{extra}.", "yes" if ok else "no",
+                  src + ["database: claims"])
+
+
+def evidence(claim_no, kb):
+    """Facts about a claim found in documents that mention it: time of loss, odometer (corrected value wins)."""
+    out = {}
+    for d in kb.docs.values():
+        text = policy._claim_text(d.text)
+        if claim_no not in text:
+            continue
+        if m := re.search(r"(\d{1,2})[:.](\d{2})\s*([ap])\.?\s*m\b", text, re.I):
+            h = int(m.group(1)) % 12 + (12 if m.group(3).lower() == "p" else 0)
+            out.setdefault("time", (h, int(m.group(2)), f"{int(m.group(1))}:{m.group(2)} {m.group(3).lower()}m", d.name))
+        odo = re.findall(r"(\d{1,3}(?:,\d{2,3})+)\s*(?:km)?", text[text.lower().find("odometer"):][:200]) \
+            if "odometer" in text.lower() else []
+        if odo:
+            out["odometer"] = (int(odo[-1].replace(",", "")), d.name)  # last figure: the correction (manual 4.8)
+    return out
+
+
+def h_survey_type(slots, user, kb, ctx):
+    c, q, R = ctx["claim"], ctx["question"].lower(), kb.rules
+    ev = evidence(c["claim_no"], kb)
+    reasons, src = [], []
+    if "odometer" in ev and R.odometer_refer_km and ev["odometer"][0] > R.odometer_refer_km:
+        reasons.append(("refer", f"the odometer reads {ev['odometer'][0]:,} km, above {R.odometer_refer_km:,} km"))
+        src += [R.manual_src["odometer"], ev["odometer"][1]]
+    if "time" in ev and R.night_window:
+        h = ev["time"][0]
+        start, end = R.night_window
+        if h >= start or h < end:
+            reasons.append(("physical", f"the loss happened at {ev['time'][2]}, a night-time loss"))
+            src += [R.manual_src.get("night_survey"), R.manual_src.get("night"), ev["time"][3]]
+    limit, lsrc = R.photo_limit(config.TODAY, c["cause"])
+    if (c["estimate_amount"] or 0) > limit:
+        reasons.append(("physical", f"the estimate {fmt_amount(c['estimate_amount'])} is above the photo limit "
+                                    f"{fmt_amount(limit)}"))
+        src.append(lsrc)
+    want = "refer" if re.search(r"\brefer", q) else "physical"
+    hit = [r for r in reasons if r[0] == want or (want == "physical" and r[0] == "refer")]
+    ans = "yes" if hit else "no"
+    why = "; ".join(r[1] for r in reasons) or f"the estimate is within the photo limit {fmt_amount(limit)}"
+    if not reasons:
+        src.append(lsrc)
+    return Result(f"{ans.capitalize()}. Claim {c['claim_no']}: {why}.", ans, [s for s in src if s] + ["database: claims"])
+
+
+def call_date(text):
+    """A date said aloud: 'Wednesday, the 9th of December' -> date in TODAY's year (or the explicit year)."""
+    if d := parse_date(text):
+        return d
+    m = re.search(r"(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(" + "|".join(MONTHS) + r")\b(?:,?\s+(\d{4}))?", text, re.I)
+    if m:
+        return date(int(m.group(3) or config.TODAY.year), MONTHS[m.group(2).lower()], int(m.group(1)))
+    return None
+
+
+def h_complaint_deadline(slots, user, kb, ctx):
+    claim_no = slots.get("claim_no")
+    raised, src = None, []
+    for g in kb.db.grievances(claim_no) if claim_no else []:
+        raised, src = date.fromisoformat(g["raised_on"]), ["database: grievances"]
+    if raised is None and claim_no:
+        for d in kb.docs.values():
+            t = policy._claim_text(d.text)
+            if claim_no in t and re.search(r"complain", t, re.I) and (cd := call_date(t)):
+                raised, src = cd, [d.name] + ([kb.rules.manual_src["call_complaint"]]
+                                              if "call_complaint" in kb.rules.manual_src else [])
+                break
+    if raised is None:
+        return Result("I could not find when that complaint was raised in LaneSure's records.", "not_found", src)
+    due, gsrc = kb.rules.complaint_deadline(raised)
+    v = f"{due.day} {due:%B %Y}"
+    return Result(f"The complaint was raised on {raised.day} {raised:%B %Y}, so LaneSure must resolve it by {v} "
+                  f"({gsrc[0]}).", v, src + gsrc)
+
+
+def h_garage_cashless(slots, user, kb, ctx):
+    gid = slots.get("garage_id")
+    if not gid:
+        return h_rule_lookup(slots, user, kb, ctx)
+    on = slots.get("date", config.TODAY)
+    ok, src = kb.rules.garage_cashless(gid, on)
+    if ok is None:
+        return Result(f"Garage {gid} is not in LaneSure's garage register.", "not_found", src)
+    when = "today" if on == config.TODAY else f"on {on.day} {on:%B %Y}"
+    return Result(f"{'Yes' if ok else 'No'}: garage {gid} {'is' if ok else 'is not'} in the cashless network {when} "
+                  f"(per {src[0]}).", "yes" if ok else "no", src)
+
+
+def h_labour_rate(slots, user, kb, ctx):
+    gid = slots.get("garage_id")
+    amount, src = kb.rules.labour_rate(gid, ctx["question"]) if gid else (None, [])
+    if amount is None:
+        return h_rule_lookup(slots, user, kb, ctx)
+    return Result(f"LaneSure allows {fmt_amount(amount)} at garage {gid}: the base rate times the garage's city-tier "
+                  f"multiplier (manual 12.2).", amount, src + ["database: garages"])
+
+
+def h_towing(slots, user, kb, ctx):
+    city = slots.get("city")
+    if not city:
+        return h_rule_lookup(slots, user, kb, ctx)
+    amount, src = kb.rules.towing_cap(city, slots.get("date", config.TODAY))
+    kind = "a Metro City" if kb.rules.is_metro(city) else "outside the Metro Cities"
+    return Result(f"Up to {fmt_amount(amount)} per claim for towing: {city} is {kind} (per {', '.join(src)}).",
+                  amount, src)
+
+
+def h_photo_limit(slots, user, kb, ctx):
+    cause = "flood" if re.search(r"flood|rain", ctx["question"], re.I) else "collision"
+    amount, src = kb.rules.photo_limit(slots.get("date", config.TODAY), cause)
+    return Result(f"A {cause} claim can be assessed on photographs when the garage estimate is up to "
+                  f"{fmt_amount(amount)} ({src}). Night-time losses and odometer readings above the high-use limit "
+                  "still need a physical survey or a referral (manual 4.6, 4.7).", amount, [src])
+
+
+def h_consumables(slots, user, kb, ctx):
+    q = ctx["question"]
+    start = slots.get("date", config.TODAY)
+    w = kb.rules.wording_for(start)
+    amount = slots.get("amount")
+    if amount is None:
+        return h_rule_lookup(slots, user, kb, ctx)
+    has_con = bool(re.search(r"consumables? add-on|has (the )?consumables", q, re.I))
+    paid, src = consumables_payable(amount, w, has_con)
+    return Result(f"LaneSure pays {fmt_amount(paid)} of the {fmt_amount(amount)} consumables bill: a policy starting "
+                  f"{start.day} {start:%B %Y} is governed by wording v{w.version}" +
+                  (f", whose clause C4A caps consumables at {fmt_amount(w.c4a_cap)} per claim." if w.c4a_cap and has_con
+                   else "."), paid, src)
+
+
+def h_period_rule(slots, user, kb, ctx):
+    q, R = ctx["question"], kb.rules
+    if re.search(r"update|inform|keep .* posted", q, re.I) and R.update_every:
+        period, src = R.update_every
+        return Result(f"The desk must update the customer at least every {period} while a claim is open ({src}).",
+                      period, [src])
+    pol = kb.db.policy(slots["policy_no"]) if slots.get("policy_no") else None
+    if pol is None and slots.get("claim_no") and (c := kb.db.claim(slots["claim_no"])):
+        pol = kb.db.policy(c["policy_no"])
+    if pol and user["role"] == "customer" and pol["customer_id"] != user["id"]:
+        return Result("That policy is not yours, so I can't discuss it.", None, [], refused=True)
+    start = _start(pol) if pol else config.TODAY
+    w = R.wording_for(start)
+    basis = (f"Policy {pol['policy_no']} started on {start.day} {start:%B %Y}, so wording v{w.version} governs. "
+             if pol else f"The wording in force today is v{w.version}. ")
+    return Result(basis + f"Clause F1: an own-damage claim must be intimated within {w.intimation} of the loss.",
+                  w.intimation, [w.src("clause F1")] + (["database: policies"] if pol else []))
+
+
 HANDLERS = {
     "clarify": h_clarify, "claim_status": h_claim_status, "count_claims": h_count_claims,
     "claim_field": h_claim_field, "action_request": h_action, "out_of_scope": h_out_of_scope,
-    "rule_lookup": h_rule_lookup,
+    "rule_lookup": h_rule_lookup, "claim_payable": h_claim_payable, "approval_authority": h_approval_authority,
+    "intimation_on_time": h_intimation, "survey_type": h_survey_type, "complaint_deadline": h_complaint_deadline,
+    "garage_cashless": h_garage_cashless, "labour_rate": h_labour_rate, "towing": h_towing,
+    "photo_limit": h_photo_limit, "consumables": h_consumables, "period_rule": h_period_rule,
 }
 
 
