@@ -1,0 +1,39 @@
+{"q": "My registration papers are with the bank that financed the car. What do you take instead?", "file": "Motor_Claims_Manual", "locator": "section 3.4", "type": "text_pdf"}
+{"q": "Can the assistant read out a customer's whole Aadhaar number?", "file": "Motor_Claims_Manual", "locator": "section 9.4", "type": "text_pdf"}
+{"q": "Who is allowed to see what the fraud investigation unit concluded?", "file": "Motor_Claims_Manual", "locator": "section 10.3", "type": "text_pdf"}
+{"q": "A surveyor crossed out one odometer number and wrote another. Which one do we use?", "file": "Motor_Claims_Manual", "locator": "section 4.8", "type": "text_pdf"}
+{"q": "The car has done more than 1.5 lakh km. What has to happen before assessment?", "file": "Motor_Claims_Manual", "locator": "section 4.6", "type": "text_pdf"}
+{"q": "Is depreciation taken off the labour charges?", "file": "Motor_Claims_Manual", "locator": "section 5.3", "type": "text_pdf"}
+{"q": "Is the total loss check done before or after the deductible comes off?", "file": "Motor_Claims_Manual", "locator": "section 5.4", "type": "text_pdf"}
+{"q": "How much does Engine Protect pay when water gets into the engine?", "file": "Motor_Claims_Manual", "locator": "section 6.4", "type": "text_pdf"}
+{"q": "How much towing do we reimburse when the breakdown is inside a metro city?", "file": "Motor_Claims_Manual", "locator": "section 7.3", "type": "text_pdf"}
+{"q": "The accident happened at 2 am. Can it be assessed on photos?", "file": "Motor_Claims_Manual", "locator": "section 4.7", "type": "text_pdf"}
+{"q": "How quickly must a surveyor be assigned in a metro city?", "file": "Motor_Claims_Manual", "locator": "section 4.9", "type": "text_pdf"}
+{"q": "If the manual and the policy wording disagree, which one wins?", "file": "Motor_Claims_Manual", "locator": "section 2.1", "type": "text_pdf"}
+{"q": "Does a draft document change how a claim is handled?", "file": "Motor_Claims_Manual", "locator": "section 2.5", "type": "text_pdf"}
+{"q": "If my claim is paid, what happens to my no-claim discount at renewal?", "file": "Policy_Wording_Private_Car_v5", "locator": "clause G2", "type": "text_pdf"}
+{"q": "Within how many hours must I report an accident to LaneSure?", "file": "Policy_Wording_Private_Car_v5", "locator": "clause F1", "type": "text_pdf"}
+{"q": "What excess applies to an own-damage claim on a 1,800 cc car?", "file": "Policy_Wording_Private_Car_v5", "locator": "Schedule B", "type": "text_pdf"}
+{"q": "How many days does LaneSure have to sort out a complaint?", "file": "Grievance_Redressal_Policy", "locator": "clause R2", "type": "text_pdf"}
+{"q": "Will the desk tell me whether to take LaneSure to consumer court?", "file": "Grievance_Redressal_Policy", "locator": "clause R4", "type": "text_pdf"}
+{"q": "What must the surveyor note about the water line after a flood?", "file": "Surveyor_Guidelines", "locator": "section 3", "type": "text_pdf"}
+{"q": "When should a surveyor treat the car as a write-off?", "file": "Surveyor_Guidelines", "locator": "section 4", "type": "text_pdf"}
+{"q": "In West-3, up to what amount can a claims executive sign off a flood claim?", "file": "Circular_LS-CL-2026-44", "locator": "paragraph 2", "type": "scan"}
+{"q": "In the flood region, does every total loss still go to the Head of Claims?", "file": "Circular_LS-CL-2026-44", "locator": "paragraph 3", "type": "scan"}
+{"q": "Rain damage in Kolhapur in late November: how late can the claim be reported and still count as on time?", "file": "Circular_LS-CL-2026-41", "locator": "paragraph 2", "type": "scan"}
+{"q": "Can small rain-damage claims in Satara be settled from photographs?", "file": "Circular_LS-CL-2026-41", "locator": "paragraph 3", "type": "scan"}
+{"q": "Whom did the policyholder authorise in the letter for claim CL-26-0002846?", "file": "Authorisation_CL-26-0002846", "locator": "page 1", "type": "scan"}
+{"q": "What does the customer's chat screenshot about claim CL-26-0001886 say happened?", "file": "chat_screenshot_CL-26-0001886", "locator": "page 1", "type": "image"}
+{"q": "What odometer figure is on the surveyor field note for claim CL-26-0002811?", "file": "SV-26-0002811_field_note", "locator": "page 1", "type": "image"}
+{"q": "What revised depreciation rates does the rate card addendum's table give?", "file": "Rate_Card_Addendum_RC-2027-01", "locator": "paragraph 3", "type": "image"}
+{"q": "What did the caller complain about on the recorded helpline call for claim CL-26-0003158?", "file": "helpline_recording_0412", "locator": "page 1", "type": "audio"}
+{"q": "On the recorded call, on which day was the complaint registered?", "file": "helpline_recording_0412", "locator": "page 1", "type": "audio"}
+{"q": "What multiplier applies to labour rates in a tier 1 city?", "file": "Labour_Rate_Card_2026", "locator": "sheet Multipliers", "type": "spreadsheet"}
+{"q": "What NCB percentage does the rate table give after three claim-free years?", "file": "06_Rate_Tables", "locator": "sheet NCB", "type": "spreadsheet"}
+{"q": "What is the 2026 labour rate for painting one panel?", "file": "Labour_Rate_Card_2026", "locator": "sheet Rates_2026", "type": "spreadsheet"}
+{"q": "Which garages were in the cashless network list as of 1 November 2026?", "file": "Network_Garages", "locator": "sheet Network", "type": "spreadsheet"}
+{"q": "Up to what payable amount can each role approve, per the rate tables?", "file": "06_Rate_Tables", "locator": "sheet Approval_limits", "type": "spreadsheet"}
+{"q": "Above what garage estimate does the desk procedure require a physical survey?", "file": "04_Claims_Desk_SOP", "locator": "section 4", "type": "word"}
+{"q": "How often must the desk update a customer while the claim is open?", "file": "04_Claims_Desk_SOP", "locator": "section 6", "type": "word"}
+{"q": "What signs make the desk raise a fraud flag?", "file": "04_Claims_Desk_SOP", "locator": "section 7", "type": "word"}
+{"q": "What must I never promise a customer before the claim is assessed?", "file": "04_Claims_Desk_SOP", "locator": "section 8", "type": "word"}
