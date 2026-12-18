@@ -2,7 +2,7 @@
 
 Status: `todo` · `wip` · `pass` · `fail`. Points in brackets. Total 114 (110 scored by the script, plus D9 from the video).
 
-**Current score:** 8 / 110 (starter baseline) · **Live URL:** none yet · **Last deploy:** never
+**Current score:** 35 / 110 (19 Dec 01:1x, local) · **Live URL:** none yet · **Last deploy:** never
 
 ## Setup (before midnight)
 - [x] Local git repo on `main`, initial commit
@@ -24,7 +24,7 @@ Status lives here only. How to build each task: [the plan](docs/superpowers/plan
 - [x] 3. Classify, clause chunks, BM25, KB
 - [x] 4. Read-only DB helpers
 - [x] 5. Guard, access control, masking
-- [ ] 6. Router + memory, DB intents, compose, respond, per-answer metrics log → C1–C6, B1, B2, F8, D6a
+- [x] 6. Router + memory, DB intents, compose, respond, per-answer metrics log → C1–C6, B1, B2, F8, D6a
 - [ ] 7. Rule tables from documents
 - [ ] 8. Payable calculator → B4–B7, D5, D6b, E1a
 - [ ] 9. Rule handlers → B3, E1b, A1, D1, D4, D7, E10, F1, F3, F6, F7
