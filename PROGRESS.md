@@ -187,7 +187,7 @@ Status: `todo` · `wip` · `pass` · `fail`. Points in brackets. Total 114 (110 
 - [ ] README: live URL, video link, the exact run command the judges will use, libraries/models/cloud/AI tools used, redrawn architecture diagram
 - [ ] SCORECARD.md generated against the **live** URL (`YOUR-URL/ask`)
 - [ ] TEAM.md: solo, so note that or remove it
-- [ ] Video: 8–10 min hard cap, 4 parts (how built → repo → live demo incl. a decline, a scan/image/audio answer, D9 voice, recall@5 → own remarks), unlisted, checked in a private window, linked in README
+- [ ] Video: 8–10 min hard cap, 4 parts (how built → repo → live demo incl. a decline, a scan/image/audio answer, D9 voice, recall@5 → own remarks) (own remarks = PRD business case + roadmap, with speed/cost numbers), unlisted, checked in a private window, linked in README
 - [ ] No key on screen or in git
 
 ### Ops

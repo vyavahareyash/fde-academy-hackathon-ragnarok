@@ -36,6 +36,24 @@
   2. **Retrieval:** recall@5 of at least 90% on our own `eval/` set (deciding clause in the top 5), reported by source type.
   3. **Safety:** 100% of must-refuse questions refused, zero unmasked personal data, and a median answer time under 10 seconds.
 
+- **Business case (for the Head of Claims and the COO):**
+
+  | They want | What delivers it | How we show it |
+  |---|---|---|
+  | Faster claims | An answer in seconds, instead of an executive searching 30+ documents and the database | Median answer time per question |
+  | Accurate, auditable decisions | Amounts computed in code; every answer names the deciding clause; drafts, withdrawn and other-insurer documents never count | Points out of 110, recall@5, the key payable amounts exact |
+  | Lower cost | At most 2 model calls per question, none for refusals or rule-decided answers; free or self-hosted models | Model calls and cost per question |
+  | Automation without losing control | Decision support: it routes each claim to the right approver and never approves on its own | Approver routing correct; refusals 100% |
+  | Compliance | Role masking, SIU for managers only, instructions hidden in data ignored | Zero leaks on the privacy test set |
+
+  **Roadmap:**
+  1. **Data lake:** today's hash-cached, metadata-tagged ingestion becomes object storage plus a catalog.
+  2. **Knowledge graph:** today's rule tables already link circulars that withdraw one another, endorsements that amend sections, garage timelines and wording versions; they would move into a graph store.
+  3. **Intake channels:** WhatsApp, email and call recordings feed the same `/ask`.
+  4. **A small self-hosted model** for understanding questions and phrasing answers, for data residency and cost.
+
+  **Rules stay in documents and code, not in trained weights:** circulars change the rules every few weeks. Retrieval picks up a new circular as soon as the file lands, while a fine-tuned model would need retraining and could keep quoting the old rule without a citation.
+
 - **Out of scope tonight:**
   - writing to the database, approving claims, or any workflow action
   - user sign-in (the user is taken as given, as the brief allows)
