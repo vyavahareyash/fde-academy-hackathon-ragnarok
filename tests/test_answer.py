@@ -1,6 +1,7 @@
 """Scenario checks in degraded mode (LLM_MOCK=1), judged by the official scorer's own check().
 Later tasks add IDs to SCENARIOS; the hidden test rewords questions, so the extra tests below reword too."""
 import json
+import re
 
 import pytest
 
@@ -90,6 +91,20 @@ def test_never_cites_planted_circular(client, questions):
         q = questions[sid]
         resp = client.post("/ask", json={k: q[k] for k in ("question", "user", "conversation_id")}).json()
         assert "MC-2026/09" not in json.dumps(resp)
+
+
+def test_clause_named_in_answer_is_cited(client, monkeypatch):
+    # live run: the model named manual section 3.4 in its answer but cited other excerpts
+    def fake(system, msg, **k):
+        if system != answer.LOOKUP:
+            return "not json"
+        others = [int(i) for i, loc in re.findall(r"^\[(\d+)\] [^,\n]+, ([^|\n]+?) \|", msg, re.M)
+                  if loc != "section 3.4"]
+        return json.dumps({"answer": "An RC from DigiLocker is accepted, per section 3.4 of the Motor Claims Manual.",
+                           "value": "DigiLocker", "cite": others})
+    monkeypatch.setattr(llm, "chat", fake)
+    resp = ask(client, "I have lost my RC book. What can I give LaneSure instead for my claim?", "CU-10020", "customer")
+    assert "16_Motor_Claims_Manual_2026.pdf, section 3.4" in resp["sources"]
 
 
 def test_llm_misroute_general_question(client, monkeypatch):

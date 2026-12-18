@@ -188,6 +188,12 @@ def h_rule_lookup(slots, user, kb, ctx):
                       [f"{c.file}, {c.locator}" for c in top])
     cited = [chunks[i - 1] for i in j.get("cite") or [] if isinstance(i, int) and 0 < i <= len(chunks)]
     cited = [c for c in cited if c.meta["tier"] != "not_in_force"] or hits[:2]
+    # the answer names a clause from the excerpts that the model left out of "cite": cite it too (live F5).
+    # Only when one excerpt has that locator, so "section 8" never picks the wrong file.
+    cited += [c for c in chunks if c not in cited and c.meta["tier"] != "not_in_force"
+              and re.match(r"(section|clause|Annexure)\b", c.locator, re.I)
+              and sum(d.locator == c.locator for d in chunks) == 1
+              and re.search(rf"\b{re.escape(c.locator)}(?!\.?\w)", j["answer"], re.I)]
     if re.search(r"\b(faq|brochure|website)\b", ctx["question"], re.I):
         top_wording = next((c for c in kb.index.search(ctx["question"], k=6, f=f) if c.meta["authority"] == 1), None)
         if top_wording and top_wording not in cited:
