@@ -266,7 +266,6 @@ The run command for all tests is `.venv/bin/python -m pytest -q`. Record it in E
   - `test_access_letter`: CU-10006 on CL-26-0002846 gives `"status_payable"`; CU-10004 on the same claim gives `"none"`.
   - `test_mask_exec`: `mask("+91 98765 48483 a.b@x.com", "claims_executive")` contains `"8483"` but not `"98765"` or `"a.b@"`.
   - `test_mask_aadhaar_all_roles`: for each role, `mask("1234 5678 4426", role) == "XXXX XXXX 4426"`.
-  - **Review Focus 4:** `test_mask_applied_after_llm` belongs in Task 6's `respond`. Add the assertion here as `mask` over a string that echoes a full phone number.
 - [ ] **Step 2:** Run `.venv/bin/python -m pytest -q tests/test_policy.py`. Expected: FAIL.
 - [ ] **Step 3:** Implement `policy.py` as specified above.
 - [ ] **Step 4:** Run the same test file. Expected: PASS.
