@@ -2,7 +2,7 @@
 
 Status: `todo` · `wip` · `pass` · `fail`. Points in brackets. Total 114 (110 scored by the script, plus D9 from the video).
 
-**Current score:** 80 / 110 (19 Dec ~01:15, local) · **Live URL:** none yet · **Last deploy:** never
+**Current score:** 103 / 110 (19 Dec ~02:30, local) · **Live URL:** none yet · **Last deploy:** never
 
 ## Setup (before midnight)
 - [x] Local git repo on `main`, initial commit
