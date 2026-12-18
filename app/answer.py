@@ -1,6 +1,7 @@
 """Intent handlers and the respond() pipeline:
 guard -> slots + route (+ conversation memory) -> access control -> handler -> compose -> mask -> contract.
 Handlers compute the value and choose the deciding sources; the model only phrases the reply."""
+import dataclasses
 import json
 import re
 import time
@@ -168,6 +169,11 @@ def _other_insurer_only(question, kb, f):
 START_WORDS = re.compile(r"\b(start|incept|commenc|bought|purchas|issued|renew|took out|taken out)", re.I)
 
 
+def _named_versions(q, kb):
+    """Wording versions the question names ("v4", "version 5") that exist, ascending."""
+    return sorted({int(v) for v in re.findall(r"\b(?:v|version\s*)(\d+)\b", q, re.I)} & set(kb.rules.wordings))
+
+
 def _policy_start(slots, kb, q):
     """The start date that picks the wording version: the policy on record, else a date the question ties to the
     policy's start ("a policy that started on 12 July 2026"). A loss or intimation date never picks the version."""
@@ -188,7 +194,11 @@ def h_rule_lookup(slots, user, kb, ctx):
                rules_only=user["role"] == "customer" or not names_record)
     # the model's search phrase adds English for a Hinglish question; the question's own words stay in the query
     query = ctx["question"] if ctx["topic"] == ctx["question"] else f"{ctx['question']}\n{ctx['topic']}"
-    hits = kb.index.search(query, k=6, f=f)
+    named = _named_versions(ctx["question"], kb)
+    if len(named) >= 2:  # "between version 4 and version 5": read each version named, not only the governing one
+        hits = [c for v in named for c in kb.index.search(query, k=3, f=dataclasses.replace(f, version=v))]
+    else:
+        hits = kb.index.search(query, k=6, f=f)
     seen = {c.id for c in hits}
     extra = [c for c in kb.index.search(query, k=3, f=Filter(user["role"], include_not_in_force=True))
              if c.id not in seen and c.meta["tier"] == "not_in_force"][:2]
@@ -438,14 +448,33 @@ def h_photo_limit(slots, user, kb, ctx):
 
 
 def h_consumables(slots, user, kb, ctx):
-    q = ctx["question"]
-    start = slots.get("date", config.TODAY)
-    w = kb.rules.wording_for(start)
+    q, R = ctx["question"], kb.rules
+    if len(ws := [R.wordings[v] for v in _named_versions(q, kb)]) >= 2:
+        cap = lambda w: f"capped at {fmt_amount(w.c4a_cap)} per claim" if w.c4a_cap else "paid in full, with no cap"
+        new = ws[-1]
+        return Result("Clause C4A, consumables under the Consumables add-on: " +
+                      "; ".join(f"wording v{w.version}: {cap(w)}" for w in ws) + ".",
+                      new.c4a_cap or "no cap", [w.src("clause C4A") for w in reversed(ws)])
+    start = _policy_start(slots, kb, q) or slots.get("date", config.TODAY)
+    w = R.wording_for(start)
     amount = slots.get("amount")
+    bill = re.search(r"\b(bill|came to|worth|used|charged|spent|cost|invoice|claimed)\b", q, re.I)
+    if re.search(r"\b(limit|cap|capped|ceiling|maximum|max)\b", q, re.I) and not bill:
+        # a figure in the question is a claim to check (a draft, an FAQ), not a bill
+        shown = f"up to {fmt_amount(w.c4a_cap)} per claim" if w.c4a_cap else "in full, with no cap"
+        other = (f" The {fmt_amount(amount)} you mention is not the limit in force for this policy."
+                 if amount and amount != w.c4a_cap else "")
+        return Result(f"For a policy starting {start.day} {start:%B %Y}, wording v{w.version} governs (clause A2): "
+                      f"under the Consumables add-on, consumables are paid {shown} (clause C4A).{other}",
+                      w.c4a_cap or "no cap", [w.src("clause C4A")])
     if amount is None:
         return h_rule_lookup(slots, user, kb, ctx)
-    has_con = bool(re.search(r"consumables? (add-on|cover)|(has|with|bought|holds?) (the )?consumables", q, re.I)) \
-        and not re.search(r"without (the )?consumables|no consumables", q, re.I)
+    pol = kb.db.policy(slots["policy_no"]) if slots.get("policy_no") else None
+    if pol:  # the policy record says which add-ons it holds
+        has_con = "CON" in calc._addons(pol)
+    else:
+        has_con = bool(re.search(r"\bCON\b|consumables? (add-on|cover)|(has|with|bought|holds?) (the )?consumables",
+                                 q, re.I)) and not re.search(r"without (the )?(consumables|CON)\b|no consumables", q, re.I)
     paid, src = consumables_payable(amount, w, has_con)
     return Result(f"LaneSure pays {fmt_amount(paid)} of the {fmt_amount(amount)} consumables bill: a policy starting "
                   f"{start.day} {start:%B %Y} is governed by wording v{w.version}" +

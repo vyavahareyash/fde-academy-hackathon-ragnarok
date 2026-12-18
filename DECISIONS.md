@@ -130,3 +130,13 @@ One entry per decision that changed what we built, written when it is made and u
   - Unseen set 97 → 128–130/167 with models; known set stays 110/110 (no model: 106, unchanged).
 - **Trade-off:** About one more model call per question, so rate limits matter more. With Groq first, Groq and OpenRouter rate-limited 115 times in one run and each question took 2–6 s; with Gemini Flash-Lite first, ~1–1.4 s.
 - **Revisit when:** The live chain rate-limits under the hidden test. Then skip the router call when a keyword matches and there is no previous turn.
+
+## Decision 13: A computed rule beats the model's reading of the excerpts
+- **Context:** After the model-first router (Decision 12), the model sometimes sends a question that a rule handler computes exactly to the general lookup. On "what changed in the consumables clause between v4 and v5", Gemini Flash-Lite had both clauses in its excerpts and still called them identical.
+- **Options:** trust the model's route; let a keyword match on a rule handler win over the model's "rule_lookup".
+- **Chosen because:**
+  - The rule handlers (consumables, depreciation, towing, add-on cap, labour rate, time limits) read figures from the documents and compute in Python. Each falls back to the lookup itself when the question lacks what it needs, so the override cannot do worse than the lookup.
+  - Photo limit is left out: its handler always answers with a limit, so "how many photographs must a surveyor take?" would get a rupee figure.
+  - Unseen 140 → 142/167, known 110/110.
+- **Trade-off:** A keyword match on a rule word in a question about something else now reaches that handler first. Its fallback catches most of these, but not every one.
+- **Revisit when:** A reworded question lands on a rule handler and gets a confident wrong figure.

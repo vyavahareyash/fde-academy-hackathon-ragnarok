@@ -93,7 +93,8 @@ KEYWORDS = [  # (intent, pattern) in priority order; used when no model answers
 CLAIM_ONLY = {"survey_type", "intimation_on_time", "rejection_reason"}  # about one claim; without a claim number it is a rule question
 NEEDS_CLAIM = {"claim_status", "claim_payable", "claim_field", "intimation_on_time", "approval_authority",
                "survey_type", "rejection_reason"}
-HYPOTHETICAL = {"approval_authority", "survey_type"}  # answerable from facts stated in the question, no claim needed
+RULE_HANDLERS = {"consumables", "depreciation_rate", "towing", "addon_cap", "labour_rate", "period_rule"}
+HYPOTHETICAL ={"approval_authority", "survey_type"}  # answerable from facts stated in the question, no claim needed
 
 
 def keyword_intent(q: str) -> str:
@@ -151,7 +152,10 @@ def route(q: str, slots: dict, prev: str | None = None, statuses=()) -> dict:
             if j.get("intent") in INTENTS:
                 # a question that names a fax, letter, chat, recording or SIU file is about that document
                 named_doc = out["intent"] in ("document_content", "siu_finding")
-                out.update(intent=out["intent"] if named_doc else j["intent"], topic=j.get("topic") or q, status=j.get("status"),
+                # a rule the code computes beats the model reading excerpts; these handlers fall back to the lookup
+                # themselves when the question lacks what they need
+                computed = j["intent"] == "rule_lookup" and out["intent"] in RULE_HANDLERS
+                out.update(intent=out["intent"] if named_doc or computed else j["intent"], topic=j.get("topic") or q, status=j.get("status"),
                            fraud_flag=j.get("fraud_flag") in (True, "true"), facts=_facts(j.get("facts")),
                            standalone=(j.get("standalone") or q) if prev else q, via="llm")
         except (ValueError, AttributeError):

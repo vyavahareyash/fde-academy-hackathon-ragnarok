@@ -282,3 +282,30 @@ def test_a_loss_date_does_not_pick_the_wording(client):
     r = ask(client, "What compulsory deductible applies to a 1,598 cc car? The accident was on 12 July 2026.",
             "ST-003", "claims_executive")
     assert not any("_v3" in s for s in r["sources"]), r["sources"]
+
+
+@pytest.mark.parametrize("q,value,cite", [
+    ("Policy started 1 December 2026 with the CON add-on; consumables on the bill came to Rs 9,100. How much is paid?",
+     9100, "_v4.pdf, clause C4A"),
+    ("Policy started 1 December 2026, no add-ons. Consumables came to Rs 9,100. How much is paid?", 0, "_v4.pdf, clause C4"),
+    ("Someone says consumables are capped at Rs 8,000. Is that the limit for a policy that started on 17 December 2026?",
+     5000, "_v5.pdf, clause C4A"),
+    ("How does the consumables clause differ between version 4 and version 5 of the wording?", 5000, "_v5.pdf, clause C4A"),
+])
+def test_consumables_kinds_of_question(client, q, value, cite):
+    r = ask(client, q, "ST-003", "claims_executive")
+    assert r["value"] == value and any(s.endswith(cite) for s in r["sources"]), r
+
+
+def test_lookup_comparing_versions_reads_each_version(client, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(llm, "chat", lambda system, user, **k: "<DATA>" in user and seen.setdefault("data", user) and None)
+    ask(client, "What changed in the towing clause between wording version 4 and version 5?", "ST-003", "claims_executive")
+    assert "_v4.pdf" in seen["data"] and "_v5.pdf" in seen["data"]
+
+
+def test_computed_rule_beats_a_model_lookup(client, monkeypatch):
+    monkeypatch.setattr(llm, "chat", _router({"changed": {"intent": "rule_lookup", "facts": {}}}))
+    r = ask(client, "What changed in the consumables clause between wording version 4 and version 5?", "ST-003",
+            "claims_executive")
+    assert r["value"] == 5000 and any(s.endswith("_v5.pdf, clause C4A") for s in r["sources"])
