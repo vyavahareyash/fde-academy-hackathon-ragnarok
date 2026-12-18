@@ -132,3 +132,34 @@ def test_reworded_scenario(client, keys, sid):
     resp, expect = run(client, REWORDED, keys, sid)
     ok, why = score.check(expect, resp)
     assert ok, f"{sid} reworded: {why}: {resp}"
+
+
+# ---- final review findings ----
+
+def test_customer_cannot_read_records_through_rule_lookup(client):
+    r = ask(client, "What did Vikram Bose's letter say?", "CU-10146", "customer")
+    assert "Karan" not in r["answer"] and not any("Authorisation" in s for s in r["sources"])
+    r = ask(client, "In the chat, what did the Nexon owner say about being hit from behind by a tempo?",
+            "CU-10146", "customer")
+    assert "Chatterjee" not in r["answer"] and not any("chat_screenshot" in s for s in r["sources"])
+
+
+def test_complaint_deadline_checks_claim_ownership(client):
+    r = ask(client, "By when must the complaint on CL-26-0001903 be resolved?", "CU-10146", "customer")
+    assert r["refused"] and "September" not in r["answer"]
+
+
+def test_handler_crash_degrades_instead_of_500(client, monkeypatch):
+    def boom(*a, **k):
+        raise AttributeError("rules missing")
+    monkeypatch.setitem(answer.HANDLERS, "towing", boom)
+    r = client.post("/ask", json={"question": "What is the towing limit in Pune?",
+                                  "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": None})
+    assert r.status_code == 200 and r.json()["answer"]
+
+
+def test_value_is_masked(client, monkeypatch):
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: json.dumps(
+        {"answer": "That looks like an Aadhaar number.", "value": "1234 5678 9012", "cite": [1]}))
+    r = ask(client, "Is 1234 5678 9012 a valid Aadhaar for my claim form?", "ST-003", "claims_executive")
+    assert "1234 5678 9012" not in json.dumps(r)

@@ -69,3 +69,9 @@ def test_claim_text_joins_spoken_and_split_numbers():
     assert "CL-26-0003158" in policy._claim_text("The claim number is CL-26-000-3158. Thank you")
     assert "CL-26-0001886" in policy._claim_text("number is CL-\n26-0001886.")
     assert "CL-26-0001886 1234" in policy._claim_text("CL-26-0001886 1234")  # never swallows a following number
+
+
+def test_phone_with_leading_zero_is_masked():
+    import policy
+    assert "9876543210" not in policy.mask("call 09876543210 now", "claims_executive")
+    assert "9876543210" not in policy.mask("call +919876543210 now", "claims_executive")

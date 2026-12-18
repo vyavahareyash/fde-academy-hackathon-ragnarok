@@ -42,7 +42,8 @@ def allowed(c, f, today_version):
     m = c.meta
     if m["tier"] == "noise" or (f.rules_only and m["doc_type"] in RECORD_TYPES):
         return False
-    if m["tier"] == "restricted" and f.role != "claims_manager":
+    # restricted wins over not-in-force: a draft or archived SIU file is still SIU
+    if (m["tier"] == "restricted" or m.get("restricted") or m["doc_type"] == "siu") and f.role != "claims_manager":
         return False
     if m["tier"] == "not_in_force" and not f.include_not_in_force:
         return False

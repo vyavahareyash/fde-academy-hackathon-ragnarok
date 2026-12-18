@@ -27,3 +27,11 @@ def test_paraphrase_without_shared_words(kb):
 def test_claim_number_brings_its_records_first(kb):
     hits = top(kb, "What did the caller say on the recorded call about claim CL-26-0003158?", k=1, rules_only=False)
     assert "helpline_recording_0412" in hits[0]
+
+
+def test_draft_restricted_doc_stays_restricted():
+    from index import allowed
+    from types import SimpleNamespace
+    c = SimpleNamespace(meta={"tier": "not_in_force", "doc_type": "siu", "status": "draft", "region": "all",
+                              "restricted": True})
+    assert not allowed(c, Filter("claims_executive", include_not_in_force=True), None)

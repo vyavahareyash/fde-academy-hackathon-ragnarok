@@ -162,7 +162,9 @@ def _other_insurer_only(question, kb, f):
 
 
 def h_rule_lookup(slots, user, kb, ctx):
-    f = Filter(user["role"], rules_only=not any(re.search(p, ctx["question"], re.I) for _, p in DOC_KINDS))
+    names_record = any(re.search(p, ctx["question"], re.I) for _, p in DOC_KINDS)
+    # a customer never searches records of single claims: their own go through h_document_content and its access check
+    f = Filter(user["role"], rules_only=user["role"] == "customer" or not names_record)
     hits = kb.index.search(ctx["topic"], k=6, f=f)
     seen = {c.id for c in hits}
     extra = [c for c in kb.index.search(ctx["topic"], k=3, f=Filter(user["role"], include_not_in_force=True))
@@ -568,7 +570,7 @@ def respond(req: dict) -> dict:
                 and understand.keyword_intent(q) == "rule_lookup"):
             intent = "rule_lookup"  # a general question that names no claim is about the rules, not "which claim?"
         ctx = {"question": q, "topic": route["topic"], "status": route.get("status")}
-        if intent in understand.NEEDS_CLAIM or (intent in ("siu_finding", "document_content")
+        if intent in understand.NEEDS_CLAIM or (intent in ("siu_finding", "document_content", "complaint_deadline")
                                                 and slots.get("claim_no")):
             claim = kb.db.claim(slots["claim_no"]) if slots.get("claim_no") else None
             if not claim:
@@ -582,11 +584,15 @@ def respond(req: dict) -> dict:
                                "payable.", None, [why], refused=True)
                 ctx.update(claim=claim, letter=why if level == "status_payable" else None)
         if r is None:
-            r = HANDLERS.get(intent, h_rule_lookup)(slots, user, kb, ctx)
+            try:
+                r = HANDLERS.get(intent, h_rule_lookup)(slots, user, kb, ctx)
+            except Exception as e:  # a rule table missing from new data must not become a 500
+                print(json.dumps({"handler_error": intent, "error": f"{type(e).__name__}: {e}"[:200]}), flush=True)
+                r = h_rule_lookup(slots, user, kb, ctx)
         if not r.refused:
             MEMORY.put(cid, slots)
     answer = policy.mask(compose(q, r, user["role"]), user["role"])
-    out = {"answer": answer, "value": _value_str(r.value),
+    out = {"answer": answer, "value": _value_str(policy.mask(r.value, user["role"]) if isinstance(r.value, str) else r.value),
            "sources": [policy.mask(s, user["role"]) for s in r.sources], "refused": bool(r.refused)}
     print(json.dumps({"ts": round(t0, 3), "intent": intent, "ms": int((time.time() - t0) * 1000),
                       "llm_calls": llm.CALLS.get(), "refused": out["refused"], "value_set": out["value"] is not None}),

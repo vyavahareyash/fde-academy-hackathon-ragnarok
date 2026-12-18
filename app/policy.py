@@ -80,7 +80,7 @@ def can_see_restricted(user: dict) -> bool:
 
 
 AADHAAR = re.compile(r"(?<!\d)\d{4}[\s-]?\d{4}[\s-]?(\d{4})(?!\d)")
-PHONE = re.compile(r"(?:\+91[\s-]?)?(?<!\d)((?:\d[\s-]?){6}(\d[\s-]?){3}\d)(?!\d)")
+PHONE = re.compile(r"(?<!\d)(?:\+91[\s-]?|0)?((?:\d[\s-]?){9}\d)(?!\d)")  # +91 or trunk 0 prefix
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
 
 
