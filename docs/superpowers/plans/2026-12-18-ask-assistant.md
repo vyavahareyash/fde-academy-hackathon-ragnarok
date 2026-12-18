@@ -16,7 +16,7 @@ A question then goes through these stages:
 
 **Tech stack:** Python (3.12 in Docker, 3.14 locally), FastAPI, pypdf + cryptography, python-docx/zip XML, openpyxl, Tesseract (CLI via `subprocess`), rank-bm25, fastembed `BAAI/bge-small-en-v1.5`, the OpenAI client against Groq and OpenRouter, SQLite (read-only), pytest.
 
-**Spec:** [docs/superpowers/specs/2026-12-18-ask-assistant-design.md](../specs/2026-12-18-ask-assistant-design.md). The facts behind the rules are in [PROGRESS.md](../../../PROGRESS.md) § Data audit, and the expected values are in `scenarios/key.jsonl`.
+**Spec:** [docs/superpowers/specs/2026-12-18-ask-assistant-design.md](../specs/2026-12-18-ask-assistant-design.md). The facts behind the rules are in [docs/DATA_AUDIT.md](../../DATA_AUDIT.md). Status is tracked only in [PROGRESS.md](../../../PROGRESS.md), and the expected values are in `scenarios/key.jsonl`.
 
 ## Global Constraints
 

@@ -12,7 +12,8 @@ RAGnarök hackathon, solo. Build `POST /ask` (see hackathon/API.md) for LaneSure
 - Sources must name the file **and** the deciding clause, e.g. `16_Motor_Claims_Manual_2026.pdf, section 7.3`.
 - "Today" is 18 December 2026.
 - Never commit keys. `app/.env` stays out of git.
-- Log design choices in DECISIONS.md and score runs in EVALUATION.md as they happen.
+- Log design choices in DECISIONS.md and score runs in EVALUATION.md as they happen. A decision gets an entry when it changes what we build (context, options, reason with a number, trade-off, revisit-when); when a run measures it, replace its *(to measure)* with the number.
+- Status lives only in PROGRESS.md (build tasks, scenario table). The plan and spec in docs/superpowers are reference; facts about the data are in docs/DATA_AUDIT.md.
 - Commit after every gain, with the score in the message.
 
 ## Loop

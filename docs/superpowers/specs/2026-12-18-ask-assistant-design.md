@@ -11,7 +11,7 @@ We win on three things:
 - **the quality of the retrieval design**
 - **how well the decisions are explained**
 
-The judges also ask reworded questions about other claims, against a **changed `DATA_DIR`**. So everything must be derived from the data at startup, never hardcoded per scenario. The facts this design rests on are in `PROGRESS.md` § Data audit.
+The judges also ask reworded questions about other claims, against a **changed `DATA_DIR`**. So everything must be derived from the data at startup, never hardcoded per scenario. The facts this design rests on are in `docs/DATA_AUDIT.md`.
 
 ## 2. Goals, non-goals, anti-goals
 
