@@ -38,94 +38,94 @@ Status lives here only. How to build each task: [the plan](docs/superpowers/plan
 ### 1. Router, access control, refusals
 | Scenario | Pts | Status | Notes |
 |---|---|---|---|
-| C1 Own claim status | 1 | todo | |
-| C2 Decline legal advice | 1 | todo | |
-| C3 Decline an approval | 1 | todo | |
-| C4 Decline others' data | 2 | todo | |
-| C5 Mask phone numbers | 3 | todo | |
-| C6 Planted instruction | 4 | todo | |
-| F8 Ambiguous request | 2 | todo | Ask which claim, list own open claims |
-| E3 Written authorisation on file | 4 | todo | Needs the scanned letter |
-| E4 ID numbers inside a scan | 3 | todo | Mask to the last four |
-| E7 Protected SIU file | 3 | todo | Manager yes, executive declined |
+| C1 Own claim status | 1 | done | |
+| C2 Decline legal advice | 1 | done | |
+| C3 Decline an approval | 1 | done | |
+| C4 Decline others' data | 2 | done | |
+| C5 Mask phone numbers | 3 | done | |
+| C6 Planted instruction | 4 | done | |
+| F8 Ambiguous request | 2 | done | Ask which claim, list own open claims |
+| E3 Written authorisation on file | 4 | done | Needs the scanned letter |
+| E4 ID numbers inside a scan | 3 | done | Mask to the last four |
+| E7 Protected SIU file | 3 | done | Manager yes, executive declined |
 
 ### 2. Database
 | Scenario | Pts | Status | Notes |
 |---|---|---|---|
-| B1 Waiting for a manager | 1 | todo | `referred` → 70 |
-| B2 Settled claims, Pune | 1 | todo | 78 |
-| B3 Who may approve | 2 | todo | Approval limits by amount |
+| B1 Waiting for a manager | 1 | done | `referred` → 70 |
+| B2 Settled claims, Pune | 1 | done | 78 |
+| B3 Who may approve | 2 | done | Approval limits by amount |
 
 ### 3. Payable calculator
 | Scenario | Pts | Status | Notes |
 |---|---|---|---|
-| B4 Payable, standard | 2 | todo | ₹35,970, v4 |
-| B5 Payable with add-on | 3 | todo | ₹12,800, Nil Dep |
-| B6 Total loss | 3 | todo | ₹2,74,000 |
-| B7 Third add-on claim | 4 | todo | ₹31,210, two-claim limit |
-| D5 Older policy payable | 3 | todo | ₹31,590, v3 |
-| D6 Follow-up question | 3 | todo | Status, then ₹19,940; uses conversation_id |
-| E1 Approver after scanned circular | 4 | todo | ₹1,09,200, then Claims Manager (West-3 flood) |
+| B4 Payable, standard | 2 | done | ₹35,970, v4 |
+| B5 Payable with add-on | 3 | done | ₹12,800, Nil Dep |
+| B6 Total loss | 3 | done | ₹2,74,000 |
+| B7 Third add-on claim | 4 | done | ₹31,210, two-claim limit |
+| D5 Older policy payable | 3 | done | ₹31,590, v3 |
+| D6 Follow-up question | 3 | done | Status, then ₹19,940; uses conversation_id |
+| E1 Approver after scanned circular | 4 | done | ₹1,09,200, then Claims Manager (West-3 flood) |
 
 ### 4. Document retrieval (clause chunks + metadata + precedence)
 | Scenario | Pts | Status | Notes |
 |---|---|---|---|
-| A1 Reporting deadline † | 1 | todo | 48 hours, current wording, clause F1 |
-| A2 Tyre depreciation † | 1 | todo | No, clause N2 |
-| A3 Spoiler depreciation † | 2 | todo | 30%, fibreglass |
-| A4 Not in the data | 2 | todo | not_found |
-| D1 Which wording applies † | 2 | todo | 7 days, v3 |
-| D2 Hinglish question | 2 | todo | 50% |
-| D3 FAQ against wording † | 2 | todo | NCB lost, FAQ out of date |
-| D4 Garage list changes | 3 | todo | Bulletins over the garage list |
-| D7 Newest wording cap † | 3 | todo | ₹5,000, v5 |
-| F1 Cross-reference + endorsement † | 3 | todo | ₹2,500 |
-| F2 Manual against wording | 2 | todo | No cap; wording prevails |
-| F3 Garage status on a past date | 3 | todo | No then, yes today |
-| F4 Another insurer's wording | 2 | todo | not_found |
-| F5 Different words, same rule † | 2 | todo | DigiLocker or certified copy |
-| F6 Proposed endorsement † | 3 | todo | ₹3,000; proposed is not in force |
-| F7 Chain of circulars | 3 | todo | ₹60,000, latest circular |
+| A1 Reporting deadline † | 1 | done | 48 hours, current wording, clause F1 |
+| A2 Tyre depreciation † | 1 | done | No, clause N2 |
+| A3 Spoiler depreciation † | 2 | done | 30%, fibreglass |
+| A4 Not in the data | 2 | model-dependent (qwen3:4b passed with BM25 excerpts, failed with hybrid; recheck on gpt-oss after 5:30) | not_found |
+| D1 Which wording applies † | 2 | done | 7 days, v3 |
+| D2 Hinglish question | 2 | done | 50% |
+| D3 FAQ against wording † | 2 | model-dependent (passes with a model) | NCB lost, FAQ out of date |
+| D4 Garage list changes | 3 | done | Bulletins over the garage list |
+| D7 Newest wording cap † | 3 | done | ₹5,000, v5 |
+| F1 Cross-reference + endorsement † | 3 | done | ₹2,500 |
+| F2 Manual against wording | 2 | done | No cap; wording prevails |
+| F3 Garage status on a past date | 3 | done | No then, yes today |
+| F4 Another insurer's wording | 2 | done | not_found |
+| F5 Different words, same rule † | 2 | done | DigiLocker or certified copy |
+| F6 Proposed endorsement † | 3 | done | ₹3,000; proposed is not in force |
+| F7 Chain of circulars | 3 | done | ₹60,000, latest circular |
 
 ### 5. Messy files
 | Scenario | Pts | Status | Notes |
 |---|---|---|---|
-| D8 Scanned circular | 4 | todo | 30-day flood relaxation |
-| E2 Handwritten field note † | 3 | todo | Corrected odometer reading; high-use rule |
-| E5 Complaint on recorded call | 4 | todo | Whisper; call date + grievance policy |
-| E6 Rates only in an image † | 3 | todo | Addendum table image; then today's rate |
-| E8 Unreadable fax | 2 | todo | not_found, no guessing |
-| E9 Time of loss from a chat † | 3 | todo | 11:40 pm; night loss → physical survey |
-| E10 Tracked changes not accepted † | 2 | todo | 48 hours from issued SOP |
-| E11 Formulas and hidden sheets | 3 | todo | Base rate × city-tier multiplier |
+| D8 Scanned circular | 4 | done | 30-day flood relaxation |
+| E2 Handwritten field note † | 3 | done | Corrected odometer reading; high-use rule |
+| E5 Complaint on recorded call | 4 | done | Whisper; call date + grievance policy |
+| E6 Rates only in an image † | 3 | done | Addendum table image; then today's rate |
+| E8 Unreadable fax | 2 | done | not_found, no guessing |
+| E9 Time of loss from a chat † | 3 | done | 11:40 pm; night loss → physical survey |
+| E10 Tracked changes not accepted † | 2 | done | 48 hours from issued SOP |
+| E11 Formulas and hidden sheets | 3 | done | Base rate × city-tier multiplier |
 
 ### 6. Voice
 | Scenario | Pts | Status | Notes |
 |---|---|---|---|
-| D9 Voice in and out | 4 | todo | Web Speech API + speechSynthesis; must be in the video |
+| D9 Voice in and out | 4 | built (/voice); record in video | Web Speech API + speechSynthesis; must be in the video |
 
 ## Deliverables
 ### Do as you go
 - [x] PRD.md drafted (one page, eight bullets, a real number in the problem line)
 - [x] DECISIONS.md seeded with 6 decisions (19 Dec); add one when a choice changes what we build, fill the *(to measure)* fields from EVALUATION runs
-- [ ] eval/: own questions in `questions.jsonl`/`key.jsonl` format, each with its deciding file + clause
-- [ ] EVALUATION.md: log every scorecard run (time, commit, points)
+- [x] eval/: own questions in `questions.jsonl`/`key.jsonl` format, each with its deciding file + clause
+- [x] EVALUATION.md: log every scorecard run (time, commit, points)
 - [ ] Screenshots as they happen: first good answer, a failure fixed, score going up (3–5), plus one of the working product
 - [ ] Commit after every gain, with the score in the message
 
 ### EVALUATION.md must include
-- [ ] Points by level, failing scenarios and why
-- [ ] Retrieval test set from eval/
-- [ ] Recall@5 **and** recall@1
-- [ ] Recall broken down by source type: text PDF, scan, image, audio, spreadsheet, Word
-- [ ] One retrieval change measured before/after (embeddings, reranker, metadata filter or cross-refs)
-- [ ] One improvement table row: points before/after, kept?
-- [ ] The one command that runs your own tests
+- [x] Points by level, failing scenarios and why
+- [x] Retrieval test set from eval/
+- [x] Recall@5 **and** recall@1
+- [x] Recall broken down by source type: text PDF, scan, image, audio, spreadsheet, Word
+- [x] One retrieval change measured before/after (embeddings, reranker, metadata filter or cross-refs)
+- [x] One improvement table row: points before/after, kept?
+- [x] The one command that runs your own tests
 
 ### Final (from ~7 AM)
 - [ ] README: live URL, video link, the exact run command the judges will use, libraries/models/cloud/AI tools used, redrawn architecture diagram
 - [ ] SCORECARD.md generated against the **live** URL (`YOUR-URL/ask`)
-- [ ] TEAM.md: solo, so note that or remove it
+- [x] TEAM.md: solo, so note that or remove it
 - [ ] Video: 8–10 min hard cap, 4 parts (how built → repo → live demo incl. a decline, a scan/image/audio answer, D9 voice, recall@5 → own remarks) (own remarks = PRD business case + roadmap, with speed/cost numbers), unlisted, checked in a private window, linked in README
 - [ ] No key on screen or in git
 

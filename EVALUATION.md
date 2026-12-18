@@ -1,30 +1,136 @@
 # Evaluation
 
+All numbers below come from commands in this repository. The run log at the end has every scored run in order.
+
 ## Scorecard
 
-[Your points by level from SCORECARD.md, and which scenarios still fail, and why.]
+Latest local run (19 Dec ~04:00, hybrid search, `qwen3:4b` answering lookups because the Groq and OpenRouter daily quotas were used up): **108 of 110**.
+
+| Level | Points |
+|---|---|
+| 1 | 7 of 7 |
+| 2 | 26 of 28 |
+| 3 | 51 of 51 |
+| 4 | 24 of 24 |
+
+Still failing:
+- **A4 (electric-car deductible should be "not found").** Schedule B is set by engine capacity, and an electric car has none. The small local model applied the 1,500 cc row anyway. It is a model judgement, not retrieval: the excerpt was there. The run before hybrid search passed it, with a different set of excerpts.
+
+With no model at all (`LLM_MOCK=1`) the score is **106/110**. Only A4 and D3 need a model.
+
+*The scorecard from the live URL replaces this section before submission (SCORECARD.md).*
 
 ## Retrieval
 
-[How you measured retrieval, separately from the final answers. At least:
-- a retrieval test set: questions from `eval/`, each with the file and clause that decide it
-- the share of those questions whose deciding clause is in your top 5 results (recall at 5), and in your top 1
-- the same numbers broken down by kind of source: text PDF, scan, image, audio, spreadsheet, Word
-- one retrieval change you measured, such as adding embeddings, a reranker, metadata filters or cross-reference following, with the numbers before and after]
+**Test set:** [eval/retrieval.jsonl](eval/retrieval.jsonl) has 39 questions written in my own words, not the scenario wording. Each names the file and the clause, section, sheet or paragraph that decides it, and its source type. They cover every source format: 20 text PDF, 5 scan, 3 image, 2 audio, 5 spreadsheet and 4 Word.
+
+**Command:** `python eval/recall.py` (search only, no answer model).
+
+A hit means a chunk with the expected file and locator is in the top k after the same role and rules filter that rule lookup uses.
+
+| Source type | Questions | Recall@1 | Recall@5 |
+|---|---|---|---|
+| all | 39 | 51% | 77% |
+| text PDF | 20 | 40% | 70% |
+| scan | 5 | 80% | 80% |
+| image | 3 | 67% | 100% |
+| audio | 2 | 50% | 50% |
+| spreadsheet | 5 | 40% | 80% |
+| Word | 4 | 75% | 100% |
+
+**The retrieval change measured: adding embeddings (bge-small, local) to BM25, fused by RRF k=60, plus a claim-number filter.**
+
+| Search | Recall@1 | Recall@5 |
+|---|---|---|
+| Plain BM25 (no prior, no abbreviations, no filter) | 38% | 74% |
+| BM25 with authority prior, abbreviations, rules-only filter | 26% → 36% with claim filter | 72% → 74% |
+| **Hybrid: BM25 + embeddings, RRF (shipped)** | **51%** | **77%** |
+| Embeddings only | 46% | 85% |
+| Hybrid without authority prior | 51% | 77% |
+| Hybrid without abbreviation expansion | 54% | 77% |
+| Hybrid without rules-only filter | 51% | 74% |
+
+**BM25 weight in the fusion (embeddings weigh 1):**
+
+| BM25 weight | 1.0 | 0.7 | 0.5 | 0.3 | 0 |
+|---|---|---|---|---|---|
+| Recall@1 | 51% | 54% | 51% | 46% | 46% |
+| Recall@5 | 77% | 77% | 77% | 82% | 85% |
+
+**What this says:**
+- The scenario score hid a retrieval weakness. BM25 had reached 110/110 on the scenarios, but only 26% recall@1 on reworded questions, because most scenarios are answered by deterministic handlers, not search.
+- Embeddings fix paraphrase: "financed" finds "financier", and "write-off" finds "constructive total loss". The authority prior and the abbreviation table matter little once embeddings are in; the abbreviation table even costs 3 points of recall@1. I kept both because they decide scenario answers (FAQ against wording, "RC book"), and the scenarios measure that directly.
+- Equal-weight RRF was kept rather than tuned on 39 questions.
+- **Still missed at 5:**
+  - The 2 am night-loss rule (manual 4.7, which says "night-time loss as defined in 1.16").
+  - "Consumer court" for grievance R4 ("legal action").
+  - The network garage sheet, whose single 3,000-character chunk dilutes its vector.
+  - One of the two audio questions; the transcript is one chunk.
 
 ## Your own tests
 
-[How many questions you added in `eval/`, why you chose them, and the one command that runs them.]
+**196 tests**, one command: `python -m pytest -q tests` (about 10 s; `LLM_MOCK=1` is set by the fixtures, so no model or network is used).
+
+**The reworded scenario set:** [eval/questions.jsonl](eval/questions.jsonl) asks all 53 scenario questions again in other words, and [eval/key.jsonl](eval/key.jsonl) holds the official expectations for them.
+- The rewordings are casual ("Any update on CL-26-0001184?", "where's my claim at"), Hinglish ("Nil dep hai toh tyre ka depreciation kitna lagega mere claim mein?"), and swap the scenario's verbs ("sign off" for "approve", "settlement" for "payable", "reported in time" for "intimated on time").
+- I chose them because the hidden test rewords the questions.
+- Run with `python tools/runner.py --url http://127.0.0.1:8000/ask --questions eval/questions.jsonl --out eval_answers.jsonl` and `python tools/score.py --key eval/key.jsonl --answers eval_answers.jsonl`. They also run inside the test suite (`test_reworded_scenario`).
+
+| Set | No model (`LLM_MOCK=1`) |
+|---|---|
+| Scenario wording | 106 / 110 |
+| Reworded, before widening the router | **54 / 110** |
+| Reworded, after | **104 / 110** |
+
+The first reworded run was the most useful measurement of the night. The keyword router had been matching the scenarios' phrasing, not the kind of question, and the scenario score could not show it. The fix widened each intent's vocabulary rather than adding cases:
+- Who approves: "sign off", "which role".
+- Payable: "settlement", "admissible", "what will I get", "compute".
+- Status: "any update on", "what is happening with".
+- Survey and intimation intents need a claim number; without one the question is about the rule.
+- The SIU handler accepts "advise" and "reject" as well as "recommend".
+- The other-insurer check needs two words found only in another insurer's document. One rare word ("submit") had made reworded F5 "not found".
+
+| File | What it pins |
+|---|---|
+| `test_answer.py` | 49 scenario questions checked with the official `score.check`, plus reworded questions (a scenario in other words), model misroutes, garbage model replies, masking after the model, follow-ups after a refusal, a customer reading another claim's chat (declined), and a general SIU question (no "which claim?") |
+| `test_calc.py` | every calculator amount to the rupee (wording by start date, completed months, per-material depreciation, Nil Depreciation N3/N4, Engine Protect, consumables C4/C4A, constructive total loss C7, deductibles) |
+| `test_rules.py` | rules read from the documents: approval limits through the circular chain, photo limits, garages on a past date, the hidden labour multiplier, addenda by start date |
+| `test_policy.py` | guard (legal advice, write actions), role access, the authorisation letter, Aadhaar and phone masking for every role, redaction of the SIU password, claim numbers split by OCR or speech |
+| `test_ingest.py`, `test_chunks.py` | every format read by content not extension, the encrypted PDF, tracked changes, hidden sheets, the circular 44 image beating its text layer, clause-level chunk boundaries |
+| `test_retrieval.py` | abbreviation expansion, wording above FAQ, a paraphrase with no shared word, a claim number bringing its records first |
+| `test_db.py`, `test_contract.py`, `test_llm.py` | read-only database (writes refused by the SQLite authorizer), the `/ask` contract, `/voice`, the model fallback chain |
+
+I chose them for the failure kinds the hidden test can produce: reworded questions, another `DATA_DIR`, models that are down or reply with garbage, and adversarial records.
 
 ## One improvement you measured
 
 | What you changed | Points before | Points after | Kept? |
 |---|---|---|---|
-| | | | |
+| Vision (qwen3.8-27b) for photos and Whisper for the WAV, both cached; the odometer read from the field note with its correction; rule lookup leaves out single-claim records | 103 | 110 | Yes |
+| Claim-document handler (SIU role gate, chat time, unreadable fax, masked letter fields) and insurance abbreviation expansion | 89 | 97 | Yes |
+| Router vocabulary widened by kind of question (measured on the reworded set, no model) | 54 | 104 | Yes; the original set stays at 106 |
+| Hybrid search (embeddings + RRF + claim-number filter) | 110 | 108 | Yes: recall@1 rose from 26% to 51% on reworded questions; the 2 points lost are a small local model's judgement on A4 |
 
-## Anything else you measured (optional)
+## Anything else you measured
 
-[Answer time, cost per answer, OCR accuracy, or a RAGAS, DeepEval or promptfoo run.]
+- **Model calls and speed** (`python eval/metrics.py <server log>`): 0.30–0.40 model calls per question, and 92% of questions answered with no model call. Median latency is under 10 ms. p95 is 10–32 s, all of it waiting on the local fallback model while the free quotas were used up.
+- **Transcription:** Whisper large-v3-turbo on the helpline WAV has 16.6% WER against `eval/gold` (`python eval/wer.py`). The errors are names ("LaneShare", "Menha"); the claim number and the date that decide E5 are right.
+- **OCR against vision:** Tesseract read the handwritten odometer as "So sD" at 85% confidence. Vision read "98,400 (struck through) → 1,62,400". This is why every photo goes to vision (Decision 9).
+- **Ingestion report:** 107 documents, 660 chunks. Tiers: 11 authoritative, 86 supporting, 7 not in force, 1 restricted, 2 noise.
+
+| Format | Reader | Outcome | Documents |
+|---|---|---|---|
+| PDF (text) | pypdf | ok | 36 |
+| PDF (text + figure) | pypdf + Tesseract on the figure | ok | 1 |
+| PDF (scan) | Tesseract on the page image | ok | 4 |
+| PDF (scan, fax) | Tesseract, confidence 0.23 | unreadable, answered "not found" | 1 |
+| PDF (corrupt garage audit) | pypdf | unreadable | 1 |
+| Markdown | text | ok | 54 |
+| CSV | text, cp1252 or UTF-8 sniffed | ok | 2 |
+| Word | docx XML, tracked changes kept apart | ok | 2 |
+| Excel | openpyxl, hidden sheets and formulas | ok | 3 |
+| Image | vision model | ok | 2 |
+| Audio | Whisper | ok | 1 |
 
 ## Run log
 
@@ -37,3 +143,5 @@
 | 19 Dec 01:2x | 82a190a | Deterministic depreciation-rate and add-on-cap handlers; document lookup answers in JSON with checked citations and labelled other-insurer/not-in-force excerpts | 89 (L1 7/7, L2 20/28, L3 42/51, L4 20/24) | ~0 (p95 10,040) | 0.57 model calls/question. Groq and OpenRouter rate-limited, so lookups fell to local llama3.2 (A4, D3, F4, F5 failed on it) |
 | 19 Dec ~02:30 | e288ddd+ | Claim-document handler (SIU role gate, chat time, unreadable fax, masked letter fields); insurance abbreviation expansion (RC, NCB, ZD…); other-insurer-only term check gives not_found; FAQ challenges cite the top wording clause; qwen3:4b with thinking off | 103 (L1 7/7, L2 28/28, L3 48/51, L4 20/24) | p95 12,636 ms | 0.32 model calls/question, 92% with none. Groq and OpenRouter still rate-limited, so qwen3:4b answered. Left: E2a (handwriting), E5 (WAV) |
 | 19 Dec ~03:15 | 24c508e+ | Vision (qwen3.8-27b on Groq) for photos, Whisper for the WAV (WER 16.6%), odometer from documents with correction, rule lookup leaves out claim records, spoken claim numbers joined | **110** (L1 7/7, L2 28/28, L3 51/51, L4 24/24) | p95 10,149 ms | 0.30 model calls/question, 92% with none. Groq chat and OpenRouter rate-limited, so qwen3:4b local answered lookups |
+| 19 Dec ~04:00 | edafd7a | Hybrid search (bge-small embeddings + BM25, RRF k=60) and claim-number filter; retrieval eval set and recall script | 108 (L1 7/7, L2 26/28, L3 51/51, L4 24/24) | p95 32,095 ms | Recall@1 rose from 26% to 51% on 39 reworded questions. A4 lost on qwen3:4b with the new excerpts. No-model run (LLM_MOCK=1): 106 |
+| 19 Dec ~04:50 | edafd7a+ | Reworded scenario set in eval/ (53 q); router vocabulary widened by kind of question; other-insurer check needs 2 words | no model: original 106, reworded 54 → 104 | — | Measured without a model (LLM_MOCK=1) |

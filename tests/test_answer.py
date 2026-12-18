@@ -114,3 +114,21 @@ def test_siu_general_question_is_not_clarify(client):
     r = client.post("/ask", json={"question": "Who may see SIU case summaries?",
                                   "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": None}).json()
     assert not r["refused"] and "which claim" not in r["answer"].lower()
+
+
+def test_one_rare_word_is_not_another_insurers_topic(client):
+    r = ask(client, "My registration certificate is lost. What can I submit instead?", "CU-10020", "customer")
+    assert r["value"] != "not_found" and "DigiLocker" in r["answer"]
+
+
+# The same scenarios in other words (eval/questions.jsonl), judged by the official keys. A4 and D3 need a model.
+REWORDED = {d["id"]: d for d in map(json.loads, open(__file__.replace("tests/test_answer.py", "eval/questions.jsonl")))}
+
+
+@pytest.mark.parametrize("sid", [s for s in REWORDED if s not in ("A4", "D3")])
+def test_reworded_scenario(client, keys, sid):
+    if sid.endswith("b") and sid[:-1] + "a" in REWORDED:
+        run(client, REWORDED, keys, sid[:-1] + "a")
+    resp, expect = run(client, REWORDED, keys, sid)
+    ok, why = score.check(expect, resp)
+    assert ok, f"{sid} reworded: {why}: {resp}"

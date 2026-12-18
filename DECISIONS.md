@@ -8,17 +8,25 @@ One entry per decision that changed what we built, written when it is made and u
   - **(A) An agent loop with tools:** 3–6 model calls per question.
   - **(B)** One model call to understand the question, code to compute the answer, and one call to phrase it.
   - **(C) Pure RAG**, improved.
-- **Chosen because:** (B) keeps amounts, dates and approvers in tested Python, and needs at most 2 model calls per question, 0 for refusals and rule-decided answers. That fits the free-tier quota of about 100 requests a day per model, and it keeps working with no model at all. *(to measure: points and AI calls per question)*
+- **Chosen because:** (B) keeps amounts, dates and approvers in tested Python, and needs at most 2 model calls per question, 0 for refusals and rule-decided answers. That fits the free-tier quota of about 100 requests a day per model, and it keeps working with no model at all. **Measured:** pure RAG (the starter) scored 8/110; this design scores 108–110/110 at 0.30–0.40 model calls per question, and 92% of questions need no model call (EVALUATION.md, run log).
 - **Trade-off:** Each kind of question needs a handler. Questions outside the known kinds fall back to retrieval plus the model, which is weaker.
 - **Revisit when:** Reworded or hidden-test questions often land in the fallback, or a reliable tool-calling model becomes free.
 
 ## Decision 2: An in-memory hybrid index over clause-level chunks, no vector database
-- **Context:** About 400 chunks once documents are cut at clause, section, paragraph and sheet level. Cloud Run needs a small image and a fast start.
+- **Context:** 660 chunks once documents are cut at clause, section, paragraph, sheet and row level. Cloud Run needs a small image and a fast start.
 - **Options:** a vector database (Chroma, pgvector); BM25 only; BM25 plus embeddings in memory, merged with reciprocal rank fusion.
 - **Chosen because:**
-  - Brute-force search over about 400 vectors takes under a millisecond, so a vector database adds weight and nothing else.
+  - A brute-force dot product over 660 vectors of 384 dimensions takes under a millisecond. Embedding all chunks takes 5.3 s at startup. A vector database would add weight and nothing else.
   - Clause chunks let each source name the deciding clause, which the scorer checks.
-  - *(to measure: recall@1 and recall@5, BM25 vs hybrid, by source type)*
+  - **Measured** on 39 reworded questions (`python eval/recall.py`):
+
+    | Search | Recall@1 | Recall@5 |
+    |---|---|---|
+    | BM25 only | 36% | 74% |
+    | Hybrid | 51% | 77% |
+    | Embeddings only | 46% | 85% |
+
+    Standard RRF (k=60, equal weights) was kept rather than tuned on 39 questions. BM25 still decides exact codes such as "C4A" and "E-07".
 - **Trade-off:** It doesn't scale to millions of chunks without a real index.
 - **Revisit when:** The corpus grows past about 100,000 chunks, or several services share the index.
 
@@ -54,7 +62,7 @@ One entry per decision that changed what we built, written when it is made and u
   - Templated answers replace the second.
   - Refusals, database answers, the calculator and the rules keep scoring.
   - Startup reads only local files; vision and Whisper run in the background, and their results are cached and committed.
-  - *(to measure: points with `LLM_MOCK=1` vs with models)*
+  - **Measured:** 106/110 with `LLM_MOCK=1` (no model at all) against 108–110/110 with models. Only A4 and D3 need a model, and both are document judgements.
 - **Trade-off:** Degraded answers are terse, and free-text questions outside the known kinds suffer.
 - **Revisit when:** A paid model with a quota is available.
 
@@ -65,15 +73,20 @@ One entry per decision that changed what we built, written when it is made and u
 - **Trade-off:** A general question about what was said on calls, which names no claim and no record type, won't search the call log.
 - **Revisit when:** Questions about patterns across many calls or chats appear.
 
-## Decision 8: Lexical search plus an authority prior and abbreviation expansion; embeddings deferred
-- **Context:** The plan called for BM25 plus bge-small embeddings combined by RRF. The embedding model download stalled at 720 KB of about 67 MB on this network.
-- **Options:** wait for the download; ship BM25 with targeted fixes.
+## Decision 8: Embeddings added after the scenario score said they weren't needed
+- **Context:**
+  - The embedding model download first stalled, and BM25 with an abbreviation table, the authority prior and rules-only filtering reached 110/110 on the scenarios.
+  - A separate retrieval test set of 39 reworded questions then showed recall@1 of only 26% for that search. The misses were paraphrases with no shared word: "financed" vs "financier", "crossed out" vs "struck through", "write-off" vs "constructive total loss".
+  - The hidden test rewords questions, so the scenario score was hiding the risk.
+- **Options:** keep BM25 and grow the synonym table; add local embeddings with RRF.
 - **Chosen because:**
-  - Every scenario that failed on retrieval failed on shorthand ("RC book") or on authority (FAQ above wording), not on paraphrase.
-  - A 10-entry abbreviation table, the authority prior and rule-only filtering fixed all of them: 110/110 locally.
-  - No model downloads at startup, so a cold start stays fast and needs no network.
-- **Trade-off:** Paraphrases with no shared word (synonyms beyond the table) can miss.
-- **Revisit when:** A reworded hidden question misses on retrieval. Then add dense retrieval with RRF k=60.
+  - Hybrid search with a claim-number filter raised recall@1 from 26% to 51% and recall@5 from 72% to 77%.
+  - The model runs locally (fastembed, bge-small, 64 MB, baked into the Docker image), so there is no network call or quota per question.
+  - If the model is missing, search falls back to BM25 and the tests still pass (`EMBED=0`).
+- **Trade-off:**
+  - Startup is about 5 s longer.
+  - On the scenarios, local qwen3:4b answered A4 wrongly once it saw the new set of excerpts (108 vs 110). That is a model judgement, not a retrieval miss.
+- **Revisit when:** Recall@5 matters more than recall@1. Embeddings alone reach 85% recall@5; a BM25 weight of 0.3 in the fusion gives 82%.
 
 ## Decision 9: Vision for photos, Whisper for audio, results committed; the fax stays unreadable
 - **Context:**
@@ -85,3 +98,14 @@ One entry per decision that changed what we built, written when it is made and u
   - The fax is not sent to vision: Tesseract confidence is 0.23, and the correct answer is to ask for a clear copy (E8), not to guess at a smudge.
 - **Trade-off:** Vision can misread. It is used only for photos, and the source file is always cited so a person can check.
 - **Revisit when:** Low-confidence PDF scans with real content appear (for example circular 33's ₹75,000).
+
+## Decision 10: The constructive total loss test uses the full repair cost before depreciation
+- **Context:** Clause C7 compares "all parts, consumables and labour before depreciation" with 75% of the IDV. A natural shortcut compares the payable amount, after depreciation and deductibles, which is lower and misses total losses near the line.
+- **Options:** test on the net payable; test on the gross estimate as C7 words it.
+- **Chosen because:**
+  - The wording is explicit, and manual 5.4 says the test runs before deductibles.
+  - The calculator sums every item before depreciation, including consumables even when the Consumables add-on is not held, because C7 counts the cost of repair, not what is paid.
+  - It then pays the IDV less both deductibles and cites C7 instead of C8 and Schedule A.
+  - All 7 calculator scenarios match the key to the rupee (±₹1 allowed).
+- **Trade-off:** A claim just over the line becomes a total loss, which then goes to the Head of Claims (circular 44, paragraph 3).
+- **Revisit when:** A wording version words C7 differently. The test is read per version through `wording_for(start)`.

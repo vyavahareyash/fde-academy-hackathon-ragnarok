@@ -60,32 +60,40 @@ def extract_slots(q: str, cities=()) -> dict:
 
 
 KEYWORDS = [  # (intent, pattern) in priority order; used when no model answers
-    ("siu_finding", r"\bSIU\b|special investigation"),
-    ("document_content", r"\bfax\b|chat message|field note|\bletter\b|recording|recorded call|screenshot"),
+    ("siu_finding", r"\bSIU\b|special investigation|fraud (unit|investigation)"),
     ("complaint_deadline", r"complain|grievance"),
-    ("approval_authority", r"authority to approve|who (can|may|should|will|must) approve|\bapprover\b"),
+    ("document_content", r"\bfax\b|\bchat\b|field note|\bletter\b|recording|recorded (helpline )?call|screenshot"),
+    ("approval_authority", r"authority to approve|who (can|may|should|will|must|has to) (approve|sign)|\bapprover\b|"
+                           r"sign(s|ing)? off|which (role|level|person) (can|may|should|will|must)"),
     ("count_claims", r"\bhow many (\w+ )?claims\b|\bcount (the |all |of )?(\w+ )?claims\b|\bnumber of (\w+ )?claims\b"),
     ("garage_cashless", r"cashless|network garage"),
     ("labour_rate", r"labour rate|painting|denting"),
     ("towing", r"\btow|flatbed|hauled"),
-    ("photo_limit", r"photograph|on photos"),
-    ("survey_type", r"physical survey|referred to a claims manager|before it is assessed"),
-    ("intimation_on_time", r"on time|intimated .*(late|after)"),
-    ("addon_cap", r"\b(cap|ceiling|limit)\b.*add-on|add-on.*\b(cap|ceiling|limit)\b"),
+    ("survey_type", r"physical survey|(referred|go|sent|escalated) to a claims manager|before (it is )?(assessed|assessment)"),
+    ("photo_limit", r"photograph|on photos|photo[- ]assess"),
+    ("intimation_on_time", r"(on|in) time|intimated .*(late|after)|reported .*late|too late"),
+    ("addon_cap", r"\b(cap|ceiling|limit|maximum)\b.*(add-on|engine protect|nil dep|zero dep)|"
+                  r"(add-on|engine protect|nil dep|zero dep).*\b(cap|ceiling|limit|maximum)\b"),
     ("consumables", r"consumable"),
-    ("claim_field", r"phone|mobile|e-?mail|contact|odometer|remarks|time .*loss|what time"),
-    ("claim_payable", r"\b(pay|paid|owe|owed|payable|payout|how much|amount)\b"),
+    ("claim_field", r"phone|mobile|e-?mail|contact|odometer|remarks|time .*loss|what time|"
+                    r"surveyor('?s)? (note|comment|observation|finding)|what did the surveyor"),
+    ("claim_payable", r"\b(pay|paid|owe|owed|payable|payout|settlement|admissible|receive)\b|"
+                      r"how much (will|would|do|does|did|is|am|can|should)\b|what (will|would) (i|we|he|she|they) get|"
+                      r"\bcalculat|\bcomput|work out|\bamount\b"),
     ("depreciation_rate", r"depreciat|katega"),
-    ("claim_status", r"\bstatus\b|where is my|what'?s happening|my claim at\b|update on my claim|progress"),
-    ("period_rule", r"how soon|how many days|how long|how often|within how"),
+    ("claim_status", r"\bstatus\b|where is my|where'?s my|what'?s happening|happening with|my claim at\b|"
+                     r"(any )?updates? on (my |the |this )?(claim|cl-)|progress"),
+    ("period_rule", r"how soon|how many days|how long|how often|how frequently|within how"),
 ]
+CLAIM_ONLY = {"survey_type", "intimation_on_time"}  # about one claim; without a claim number it is a rule question
 NEEDS_CLAIM = {"claim_status", "claim_payable", "claim_field", "intimation_on_time", "approval_authority",
                "survey_type"}
 
 
 def keyword_intent(q: str) -> str:
+    has_claim = bool(re.search(r"CL-\s*\d{2}", q, re.I))
     for intent, pat in KEYWORDS:
-        if re.search(pat, q, re.I):
+        if re.search(pat, q, re.I) and (has_claim or intent not in CLAIM_ONLY):
             return intent
     return "rule_lookup"
 

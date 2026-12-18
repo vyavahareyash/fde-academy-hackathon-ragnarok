@@ -170,7 +170,7 @@ def h_rule_lookup(slots, user, kb, ctx):
     chunks = hits + extra
     if not chunks:
         return Result("LaneSure's documents do not answer this.", "not_found", [])
-    if other := _other_insurer_only(ctx["question"], kb, f):
+    if len(other := _other_insurer_only(ctx["question"], kb, f)) >= 2:  # one rare word is chance; two is a topic
         return Result(f"LaneSure's documents do not cover this. Only another insurer's document mentions "
                       f"\"{other[0]}\", and it never decides a LaneSure answer (manual 2.7).", "not_found", [])
     data = "\n\n".join(f"[{i}] {_label(c)}\n{policy.mask(c.text[:1400], user['role'])}" for i, c in enumerate(chunks, 1))
@@ -368,7 +368,8 @@ def h_consumables(slots, user, kb, ctx):
     amount = slots.get("amount")
     if amount is None:
         return h_rule_lookup(slots, user, kb, ctx)
-    has_con = bool(re.search(r"consumables? add-on|has (the )?consumables", q, re.I))
+    has_con = bool(re.search(r"consumables? (add-on|cover)|(has|with|bought|holds?) (the )?consumables", q, re.I)) \
+        and not re.search(r"without (the )?consumables|no consumables", q, re.I)
     paid, src = consumables_payable(amount, w, has_con)
     return Result(f"LaneSure pays {fmt_amount(paid)} of the {fmt_amount(amount)} consumables bill: a policy starting "
                   f"{start.day} {start:%B %Y} is governed by wording v{w.version}" +
@@ -497,7 +498,7 @@ def h_document_content(slots, user, kb, ctx):
             (m := TIME_RE.search(section)):
         t = f"{int(m.group(1))}:{m.group(2)} {m.group(3).lower()}m"
         return Result(f"The {kind or 'document'} ({d.name}) says the loss happened at about {t}.", t, src)
-    if re.search(r"\brecommend", q, re.I) and (m := re.search(r"Recommendation\W*(.+)", section)):
+    if re.search(r"\b(recommend|advis|suggest|reject|repudiat|declin)", q, re.I) and (m := re.search(r"Recommendation\W*(.+)", section)):
         rec = m.group(1).strip()
         yes = bool(re.search(r"repudiat|reject|declin|deny", rec, re.I))
         return Result(f"{'Yes' if yes else 'No'}. The SIU summary for {claim_no} recommends: {rec}", "yes" if yes
