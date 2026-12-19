@@ -23,9 +23,12 @@ aws configure set region ap-southeast-2
 `aws login` credentials don't reach `lightsailctl`, the helper that uploads images. Without this profile, every push fails with `no EC2 IMDS role found`. The profile hands `lightsailctl` temporary credentials from your login and stores no keys:
 
 ```bash
-aws configure set credential_process "aws configure export-credentials --format process" --profile lsctl
+aws configure set credential_process "aws configure export-credentials --profile default --format process" --profile lsctl
 aws configure set region ap-southeast-2 --profile lsctl
+aws sts get-caller-identity --profile lsctl   # should print your account
 ```
+
+`--profile default` names the profile `aws login` signed in to (use its name if you logged in under another one). Without it, the export can read a different profile, for example the one `AWS_PROFILE` points to. The push then fails with "refreshed credentials are still expired" even right after a fresh login.
 
 Docker Desktop must be running.
 
@@ -150,3 +153,4 @@ aws lightsail delete-container-service --service-name ragnarok
 | `no EC2 IMDS role found` on push | `lightsailctl` can't read `aws login` credentials | Add `--profile lsctl` (see one-time setup) |
 | `refers to non-existent image` | The image name doesn't match a pushed one | Run `get-container-images` and use the exact name it lists |
 | `ExpiredToken`, or a credentials error after a while | The `aws login` session has expired | Run `aws login --region ap-southeast-2` again |
+| `Credentials were refreshed, but the refreshed credentials are still expired` with `--profile lsctl` | The login session expired, or `lsctl` exports from a different profile than the one you logged in to | Run `aws sts get-caller-identity`. If it fails, run `aws login --region ap-southeast-2`. If it works, set `lsctl`'s `credential_process` with `--profile default` (see one-time setup) |
