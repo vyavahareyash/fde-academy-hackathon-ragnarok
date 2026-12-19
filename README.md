@@ -6,7 +6,7 @@ A claims-desk assistant for LaneSure's customers, claims executives and claims m
 
 | | |
 |---|---|
-| Live assistant | **https://ragnarok.533bc4bx10x1e.ap-southeast-2.cs.amazonlightsail.com**/ask · try it at /docs · voice at /voice |
+| Live assistant | **[https://ragnarok.533bc4bx10x1e.ap-southeast-2.cs.amazonlightsail.com/voice](https://ragnarok.533bc4bx10x1e.ap-southeast-2.cs.amazonlightsail.com/voice)** (try it here, typed or spoken) · API: `POST https://ragnarok.533bc4bx10x1e.ap-southeast-2.cs.amazonlightsail.com/ask` · [API docs](https://ragnarok.533bc4bx10x1e.ap-southeast-2.cs.amazonlightsail.com/docs) |
 | Video walkthrough | **[VIDEO LINK: added after recording]** |
 | Team | Yash Vyavahare ([@vyavahareyash](https://github.com/vyavahareyash)), solo |
 
