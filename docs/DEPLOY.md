@@ -65,7 +65,7 @@ IMAGE=":ragnarok.app.20"
 python3 - "$IMAGE" <<'EOF'
 import json, sys
 env = dict(l.strip().split("=", 1) for l in open("app/.env") if "=" in l and not l.lstrip().startswith("#"))
-keys = {k: env[k] for k in ("GROQ_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY") if k in env}
+keys = {k: env[k] for k in ("GROQ_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY", "EXPERIENTIALLABS_API_KEY") if k in env}
 json.dump({"ragnarok": {"image": sys.argv[1], "ports": {"8000": "HTTP"}, "environment": keys}},
           open("/tmp/containers.json", "w"))
 print("image", sys.argv[1], "| keys included:", list(keys))
