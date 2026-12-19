@@ -85,10 +85,16 @@ python app/app.py                   # serves http://localhost:8000/ask, /docs an
 
 | Test | Result |
 |---|---|
-| RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md) | **[LIVE SCORE]** of 110 checked, plus voice. Local: 108–110 with models, 106 with no model |
+| RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md) | **110 of 110** checked on the live URL, plus voice (D9) in the video. Local: 108–110 with models, 106 with no model |
 | Your own tests in `eval/` and `tests/` | 202 tests pass. All 53 scenarios reworded: 106/110 with no model. Retrieval recall@1 51%, recall@5 77% on 39 reworded questions. Whisper WER 16.6% |
 
 The details are in [EVALUATION.md](EVALUATION.md), the product brief and business case in [PRD.md](PRD.md), and the key decisions in [DECISIONS.md](DECISIONS.md).
+
+Screenshots of the live app are in [screenshots/](screenshots/README.md):
+
+| | |
+|---|---|
+| ![Payable amount](screenshots/02_payable_amount.png) | ![Declined](screenshots/05_decline_others_data.png) |
 
 ## Built with
 

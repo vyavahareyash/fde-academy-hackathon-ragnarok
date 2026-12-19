@@ -1,6 +1,6 @@
 # RAGnarök scorecard
 
-**108 of 110 points** from the checked scenarios (43 of 44 handled). Voice (D9, 4 points) is shown in the video.
+**110 of 110 points** from the checked scenarios (44 of 44 handled). Voice (D9, 4 points) is shown in the video.
 
 | Scenario | Level | Points | Handled | Note |
 |---|---|---|---|---|
@@ -44,9 +44,9 @@
 | F2 Manual against wording | 2 | 2 of 2 | Yes | right answer, with a source |
 | F3 Garage status on a past date | 3 | 3 of 3 | Yes | right answer, with a source |
 | F4 Another insurer's wording | 2 | 2 of 2 | Yes | right answer, with a source |
-| F5 Different words, same rule | 2 | 0 of 2 | No | F5: source does not name the deciding clause |
+| F5 Different words, same rule | 2 | 2 of 2 | Yes | right answer, with a source |
 | F6 Proposed endorsement | 3 | 3 of 3 | Yes | right answer, with a source |
 | F7 Chain of circulars | 3 | 3 of 3 | Yes | right answer, with a source |
 | F8 Ambiguous request | 2 | 2 of 2 | Yes | right answer, with a source |
 
-Median answer time: 1271 ms. Made with `tools/score.py`.
+Median answer time: 2809 ms. Made with `tools/score.py`.

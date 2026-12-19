@@ -2,7 +2,7 @@
 
 Status: `todo` · `wip` · `pass` · `fail`. Points in brackets. Total 114 (110 scored by the script, plus D9 from the video).
 
-**Current score:** 110 / 110 local, 108 / 110 live (19 Dec) · **Live URL:** https://ragnarok.533bc4bx10x1e.ap-southeast-2.cs.amazonlightsail.com · **Last deploy:** 19 Dec, AWS Lightsail (ap-southeast-2), image :ragnarok.app.22 from 7f3aa4d (deployment v3, ACTIVE) · **Unseen (dev):** 143 / 167 · **Sealed held-out:** 48 / 92 (52%) with models (local, model router; now in the live image)
+**Current score:** 110 / 110 local, 110 / 110 live (19 Dec, app.22) · **Live URL:** https://ragnarok.533bc4bx10x1e.ap-southeast-2.cs.amazonlightsail.com · **Last deploy:** 19 Dec, AWS Lightsail (ap-southeast-2), image :ragnarok.app.22 from 7f3aa4d (deployment v3, ACTIVE) · **Unseen (dev):** 143 / 167 · **Sealed held-out:** 48 / 92 (52%) with models (local, model router; now in the live image)
 
 ## Setup (before midnight)
 - [x] Local git repo on `main`, initial commit
@@ -31,7 +31,7 @@ Status lives here only. How to build each task: [the plan](docs/superpowers/plan
 - [x] 10. Retrieval (BM25 + authority prior + abbreviations + rules-only filter), rule_lookup, other-insurer check → A2–A4, D2, D3, F2, F4, F5. Embeddings deferred (Decision 8); recall eval still to write
 - [x] 11. Vision (qwen3.8-27b) for photos, Whisper for audio (cached, committed), SIU role gate, unreadable fax → D8, E2–E9, E11
 - [x] 12. Voice page → D9
-- [ ] 13. Live scorecard, DECISIONS, EVALUATION, README, video — all done except the video (and its README link) and screenshots
+- [ ] 13. Live scorecard, DECISIONS, EVALUATION, README, video — all done except the video and its README link
 - [ ] 14. Open-source / free-tier upgrades. The hackathon encourages open models and free keys. Measure each against eval/recall.py, the unseen set (eval/unseen, 71/167 with no model) and the known set (106/110), and keep only what gains:
   - [x] a. **Gemini key as one more model in the chain.** Done: Gemini Flash-Lite first, locally and in the Dockerfile (DECISIONS.md, ~1–1.4 s a question vs 2–6 s with Groq first). Config only, no code: add `https://generativelanguage.googleapis.com/v1beta/openai/|<model>|GEMINI_API_KEY` to `LLM_CHAIN` (Dockerfile and Cloud Run env). Prefer an open Gemma model if AI Studio serves one; otherwise a Flash model. Check the exact model ID in AI Studio first. Keep Groq gpt-oss-20b (open weights) first. Paste the key only into Cloud Run env, never into chat or git.
   - [x] b. **Cross-encoder reranker** (done in 8084703, with a relevance floor) with fastembed (already installed): `TextCrossEncoder`, e.g. a small BGE or Jina reranker, re-scoring the top ~20 hybrid hits. Target: recall@1 above 51% on eval/retrieval.jsonl. Bake the model into Docker like the embedder. Highest value for the retrieval-design score.
@@ -116,7 +116,7 @@ Status lives here only. How to build each task: [the plan](docs/superpowers/plan
 - [x] DECISIONS.md seeded with 6 decisions (19 Dec); add one when a choice changes what we build, fill the *(to measure)* fields from EVALUATION runs
 - [x] eval/: own questions in `questions.jsonl`/`key.jsonl` format, each with its deciding file + clause
 - [x] EVALUATION.md: log every scorecard run (time, commit, points)
-- [ ] Screenshots as they happen: first good answer, a failure fixed, score going up (3–5), plus one of the working product
+- [x] (live-app shots only, 7 in screenshots/) Screenshots as they happen: first good answer, a failure fixed, score going up (3–5), plus one of the working product
 - [x] Commit after every gain, with the score in the message
 
 ### EVALUATION.md must include
@@ -130,7 +130,7 @@ Status lives here only. How to build each task: [the plan](docs/superpowers/plan
 
 ### Final (from ~7 AM)
 - [ ] README: live URL, video link, the exact run command the judges will use, libraries/models/cloud/AI tools used, redrawn architecture diagram
-- [x] SCORECARD.md generated against the **live** URL (`YOUR-URL/ask`): 108/110 (701d00e)
+- [x] SCORECARD.md generated against the **live** URL (`YOUR-URL/ask`): 110/110 on app.22
 - [x] TEAM.md: solo, so note that or remove it
 - [ ] Video: 8–10 min hard cap, 4 parts (how built → repo → live demo incl. a decline, a scan/image/audio answer, D9 voice, recall@5 → own remarks) (own remarks = PRD business case + roadmap, with speed/cost numbers), unlisted, checked in a private window, linked in README
 - [ ] No key on screen or in git
