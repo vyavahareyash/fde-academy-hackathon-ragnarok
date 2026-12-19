@@ -50,11 +50,11 @@ Open http://127.0.0.1:8000/docs.
 
 ### 3. Push the image
 ```bash
-aws lightsail push-container-image --service-name ragnarok --label app --image ragnarok --profile lsctl
+aws lightsail push-container-image --region ap-southeast-2 --service-name ragnarok --label app --image ragnarok --profile lsctl
 ```
 The last line prints the image name, for example `Refer to this image as ":ragnarok.app.20"`. Use that exact name in step 4. Each push gets the next number. To list them all:
 ```bash
-aws lightsail get-container-images --service-name ragnarok --query 'containerImages[].image'
+aws lightsail get-container-images --region ap-southeast-2 --service-name ragnarok --query 'containerImages[].image'
 ```
 
 ### 4. Deploy
@@ -71,7 +71,7 @@ json.dump({"ragnarok": {"image": sys.argv[1], "ports": {"8000": "HTTP"}, "enviro
 print("image", sys.argv[1], "| keys included:", list(keys))
 EOF
 
-aws lightsail create-container-service-deployment --service-name ragnarok \
+aws lightsail create-container-service-deployment --region ap-southeast-2 --service-name ragnarok \
   --containers file:///tmp/containers.json \
   --public-endpoint '{"containerName":"ragnarok","containerPort":8000,"healthCheck":{"path":"/docs","intervalSeconds":30,"timeoutSeconds":10,"unhealthyThreshold":5}}'
 rm /tmp/containers.json
@@ -81,13 +81,13 @@ Check that the "keys included" line lists every key you expect. Each deployment 
 
 ### 5. Wait, then check
 ```bash
-aws lightsail get-container-services --service-name ragnarok --query 'containerServices[0].[state,url]'
+aws lightsail get-container-services --region ap-southeast-2 --service-name ragnarok --query 'containerServices[0].[state,url]'
 ```
 - It takes about 5–10 minutes. While the new version starts, the old one keeps serving, and the state shows `DEPLOYING`.
 - When the state is back to `RUNNING`, check that `<url>/docs` loads.
 - If the deployment fails, Lightsail keeps the previous version running. Read the logs:
 ```bash
-aws lightsail get-container-log --service-name ragnarok --container-name ragnarok
+aws lightsail get-container-log --region ap-southeast-2 --service-name ragnarok --container-name ragnarok
 ```
 
 ### 6. Score the live URL and record it
@@ -109,7 +109,7 @@ The keys live only in two places: `app/.env` on your machine and the environment
 2. **Edit `app/.env`**. Replace the value, or add the line, for example `GROQ_API_KEY=...`. Keep every other key in the file, because step 4 sends only what's in it. Never paste a key into a chat, an issue or a commit.
 3. **Find the image that's running now:**
    ```bash
-   aws lightsail get-container-services --service-name ragnarok \
+   aws lightsail get-container-services --region ap-southeast-2 --service-name ragnarok \
      --query 'containerServices[0].currentDeployment.containers.ragnarok.image' --output text
    ```
 4. **Redeploy that image.** Run step 4 of [Redeploy after a code change](#redeploy-after-a-code-change) with `IMAGE` set to the name from step 3.
@@ -141,7 +141,7 @@ Redeploy an earlier image with step 4. `get-container-images` lists them. No reb
 ## Shut down
 The service is billed monthly while it exists. After judging, delete it:
 ```bash
-aws lightsail delete-container-service --service-name ragnarok
+aws lightsail delete-container-service --region ap-southeast-2 --service-name ragnarok
 ```
 
 ## Troubleshooting
@@ -153,6 +153,7 @@ aws lightsail delete-container-service --service-name ragnarok
 | `no EC2 IMDS role found` on push | `lightsailctl` can't read `aws login` credentials | Add `--profile lsctl` (see one-time setup) |
 | `refers to non-existent image` | The image name doesn't match a pushed one | Run `get-container-images` and use the exact name it lists |
 | `ExpiredToken`, or a credentials error after a while | The `aws login` session has expired | Run `aws login --region ap-southeast-2` again |
+| `AccessDeniedException ... arn:aws:lightsail:ap-south-1 ... explicit deny in a service control policy` | The command went to your default region, which isn't `ap-southeast-2` (often after a fresh `aws login`) | Add `--region ap-southeast-2` (every command above has it), or `aws configure set region ap-southeast-2` |
 | `Credentials were refreshed, but the refreshed credentials are still expired` with `--profile lsctl` | The login session expired, or `lsctl` exports from a different profile than the one you logged in to | Run `aws sts get-caller-identity`. If it fails, run `aws login --region ap-southeast-2`. If it works, set `lsctl`'s `credential_process` with `--profile default` (see one-time setup) |
 
 ## Voice (D9)
