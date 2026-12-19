@@ -5,3 +5,5 @@ venv
 .venv
 screenshots
 hackathon
+# models are baked in by the Dockerfile RUN steps; the local cache (550 MB, incl. rerankers only tried in eval) must not ride along
+app/cache/fastembed
