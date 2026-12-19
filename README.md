@@ -67,7 +67,8 @@ flowchart LR
   - Hybrid BM25 plus local embeddings, fused by reciprocal rank fusion.
   - Filtered by role, wording version and whether a document is in force.
   - Rule questions never search single-claim records, and a claim number brings that claim's records first.
-  - On 39 reworded questions: recall@1 51%, recall@5 77% (see [EVALUATION.md](EVALUATION.md)).
+  - A cross-encoder (MiniLM-L-6) reranks the top 20; a relevance floor sends weak matches to not_found.
+  - On 39 reworded questions: recall@1 56%, recall@5 85%, up from 51% and 77% before the reranker (see [EVALUATION.md](EVALUATION.md)).
 
 ## Run it on your laptop
 
@@ -86,7 +87,7 @@ python app/app.py                   # serves http://localhost:8000/ask, /docs an
 | Test | Result |
 |---|---|
 | RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md) | **110 of 110** checked on the live URL, plus voice (D9) in the video. Local: 108–110 with models, 106 with no model |
-| Your own tests in `eval/` and `tests/` | 259 tests pass. All 53 scenarios reworded: 106/110 with no model. Retrieval recall@1 51%, recall@5 77% on 39 reworded questions. Whisper WER 16.6% |
+| Your own tests in `eval/` and `tests/` | 259 tests pass. All 53 scenarios reworded: 106/110 with no model. Retrieval recall@1 56%, recall@5 85% on 39 reworded questions. Whisper WER 16.6% |
 
 The details are in [EVALUATION.md](EVALUATION.md), the product brief and business case in [PRD.md](PRD.md), and the key decisions in [DECISIONS.md](DECISIONS.md).
 
