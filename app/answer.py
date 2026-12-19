@@ -255,6 +255,8 @@ def h_rule_lookup(slots, user, kb, ctx):
     else:
         hits = kb.index.search(query, k=6, f=f, rerank=index.RERANK_MODEL)
     addon_chunks, record = _addon_context(slots, kb, ctx["question"])
+    if user["role"] == "customer":  # manual 10.3: a customer is never shown how suspected fraud is handled
+        hits = [c for c in hits if not policy.FRAUD.search(c.text)]
     found = hits  # the search's own ranking: the no-model fallback and the relevance floor read this
     hits = addon_chunks + [c for c in hits if c.id not in {a.id for a in addon_chunks}]
     seen = {c.id for c in hits}

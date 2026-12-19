@@ -364,3 +364,8 @@ def test_database_aggregates_without_a_model(client, q, value):
 def test_combined_amount_refuses_a_customer_for_someone_elses_claim(client):
     r = ask(client, "What is the combined payable on CL-26-0001019 and CL-26-0001259?", "CU-11341", "customer")
     assert r["refused"]
+
+
+def test_customer_lookup_never_quotes_fraud_procedure(client):
+    r = ask(client, "Why is my claim CL-26-0001019 taking so long? Is something being checked?", "CU-11341", "customer")
+    assert not re.search(r"fraud|\bSIU\b|investigat", json.dumps(r), re.I), r
