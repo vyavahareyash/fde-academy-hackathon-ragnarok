@@ -75,6 +75,14 @@ def test_followup_after_refusal(client):
     assert "CL-26-0003700" not in resp["answer"] or resp["refused"]
 
 
+def test_memory_not_shared_across_users(client):
+    # The voice page keeps one conversation_id while the role and user change.
+    ask(client, "My father Vikram Bose has authorised me in writing. What is the status of his claim CL-26-0002846?",
+        "CU-10006", "customer", "shared")
+    resp = ask(client, "I have lost my RC book what can I give LaneSure instead", "CU-10020", "customer", "shared")
+    assert resp["refused"] is False and "CL-26-0002846" not in resp["answer"]
+
+
 def test_unknown_conversation_id(client):
     resp = ask(client, "And how much will it pay?", "CU-10625", "customer", "never-seen")
     assert resp["refused"] is False and resp["value"] is None

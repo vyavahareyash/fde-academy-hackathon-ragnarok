@@ -143,6 +143,8 @@ Status lives here only. How to build each task: [the plan](docs/superpowers/plan
 ## Findings log
 Newest first. What we learned about the data, the rules, or adversarial content.
 
+- 2026-12-19 08:10 · **Follow-up memory leaked across users.** The voice page keeps one conversation_id while the role and user change. A customer's general question (lost RC book) inherited the previous user's claim number and was declined as someone else's claim. Fixed: memory is now keyed by conversation and user ID; test added (260 tests). **Not deployed** (the live app is still app.22): during recording, reload /voice before switching user.
+
 - 2026-12-19 · **Fix by kind (Decision 16).** Our own development sets per weak sealed category: eval/dev_refusals (25) and eval/dev_addons (14).
   - The add-on parser filed clause N5 under Consumables and K2 under Engine Protect: each heading closed the clause before it. Fixed.
   - Working days (manual 1.29, Monday to Saturday) were never computed. Grievance acknowledgement (R2) and survey assignment (4.9) are now computed; this was likely behind U41 too.

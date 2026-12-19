@@ -780,6 +780,7 @@ def respond(req: dict) -> dict:
     token = llm.CALLS.set(0)
     kb = kb_mod.get()
     q, user, cid = req["question"], req["user"], req.get("conversation_id")
+    cid = cid and (cid, user.get("id"))  # one user never inherits another's claim in a shared conversation
     intent, r = "guard", None
     reason = policy.guard(q, user)
     if reason:
