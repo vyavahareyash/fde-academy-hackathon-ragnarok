@@ -52,16 +52,17 @@ Open http://127.0.0.1:8000/docs.
 ```bash
 aws lightsail push-container-image --region ap-southeast-2 --service-name ragnarok --label app --image ragnarok --profile lsctl
 ```
-The last line prints the image name, for example `Refer to this image as ":ragnarok.app.20"`. Use that exact name in step 4. Each push gets the next number. To list them all:
+The last line prints the image name, for example `Refer to this image as ":ragnarok.app.20"`. Each push gets the next number, and step 4 picks the newest one by itself. To list them all:
 ```bash
 aws lightsail get-container-images --region ap-southeast-2 --service-name ragnarok --query 'containerImages[].image'
 ```
 
 ### 4. Deploy
-The deploy reads the keys from `app/.env` into a temporary file, without printing them. Set `IMAGE` to the name from step 3:
+The deploy picks the most recently pushed image and reads the keys from `app/.env` into a temporary file, without printing them. To roll back, set `IMAGE` to an older name from the list in step 3 instead.
 
 ```bash
-IMAGE=":ragnarok.app.20"
+IMAGE=$(aws lightsail get-container-images --region ap-southeast-2 --service-name ragnarok \
+  --query 'sort_by(containerImages, &createdAt)[-1].image' --output text)
 python3 - "$IMAGE" <<'EOF'
 import json, sys
 env = dict(l.strip().split("=", 1) for l in open("app/.env") if "=" in l and not l.lstrip().startswith("#"))
