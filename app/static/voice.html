@@ -121,7 +121,8 @@ function show(j) {
     const li = document.createElement("li"); li.textContent = s; return li; }));
 }
 
-let audio = null, serverVoice = true;  // false once /speak says this host has no speech model
+let audio = null;
+const deadVoices = new Set();  // speech endpoints that failed once: not asked again
 
 function stopSpeaking() { speechSynthesis.cancel(); if (audio) { audio.pause(); audio = null; } }
 
@@ -137,13 +138,16 @@ async function speak(text) {
   stopSpeaking();
   // read rupee amounts and clause codes the way a person would
   const said = text.replace(/₹/g, " rupees ").replace(/\bCL-(\d{2})-(\d+)/g, "claim $2").replace(/_/g, " ");
-  if (serverVoice) {
+  // 1. the app's own speech model; 2. Phonon in Ollama on the viewer's own Mac (a deployed Linux host has none,
+  // but the browser can reach the Mac it runs on; Ollama must allow this origin: OLLAMA_ORIGINS); 3. browser voice
+  for (const [url, body] of [["/speak", { text: said }],
+                             ["http://localhost:11434/v1/audio/speech", { model: "phonon", input: said.slice(0, 4000) }]]) {
+    if (deadVoices.has(url)) continue;
     try {
-      const r = await fetch("/speak", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: said }) });
+      const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       if (r.ok) { audio = new Audio(URL.createObjectURL(await r.blob())); audio.play(); return; }
-      serverVoice = false;
-    } catch (err) { serverVoice = false; }
+    } catch (err) {}
+    deadVoices.add(url);
   }
   const u = new SpeechSynthesisUtterance(said);
   const v = bestVoice();

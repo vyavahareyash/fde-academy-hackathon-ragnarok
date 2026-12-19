@@ -157,3 +157,9 @@ aws lightsail delete-container-service --service-name ragnarok
 
 ## Voice (D9)
 `/voice` reads answers aloud with Ollama's Phonon model when the app runs on an Apple Silicon Mac with `ollama pull phonon` (set `TTS_URL` / `TTS_MODEL` to change it). Phonon has no Linux build, so the deployed container answers `/speak` with 503 and the page falls back to the browser's best English voice. Record the D9 demo locally for the better voice.
+
+To hear Phonon on the **deployed** link, the browser asks Ollama on your own Mac directly. Allow the site's origin once, then quit and reopen Ollama:
+```bash
+launchctl setenv OLLAMA_ORIGINS "https://ragnarok.533bc4bx10x1e.ap-southeast-2.cs.amazonlightsail.com"
+```
+Use Chrome or Edge (Safari blocks an https page from calling http://localhost), and allow "local network access" if the browser asks.
