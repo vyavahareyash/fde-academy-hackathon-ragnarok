@@ -10,10 +10,12 @@ Run (from the repository folder):
 Test:  python tools/runner.py --url http://127.0.0.1:8000/ask --questions scenarios/questions.jsonl --out answers.jsonl
        python tools/score.py --scorecard SCORECARD.md
 """
+import json
 import os
+import urllib.request
 
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel
 
 import config
@@ -44,6 +46,28 @@ def ask(req: Ask):
 def voice():
     """D9: speak a question (browser speech recognition), hear the answer, see its sources."""
     return open(os.path.join(os.path.dirname(__file__), "static", "voice.html"), encoding="utf-8").read()
+
+
+class Speak(BaseModel):
+    text: str
+
+
+# Ollama's Phonon speech model runs only on Apple Silicon Macs, so a deployed Linux host has none: the page then
+# falls back to the browser's own voice.
+TTS_URL = os.environ.get("TTS_URL", "http://localhost:11434/v1/audio/speech")
+TTS_MODEL = os.environ.get("TTS_MODEL", "phonon")
+
+
+@app.post("/speak")
+def speak(req: Speak):
+    """The answer read aloud as WAV by a local speech model, or 503 when there is none."""
+    body = json.dumps({"model": TTS_MODEL, "input": req.text[:4000]}).encode()  # the endpoint takes 4,096 chars
+    try:
+        r = urllib.request.urlopen(urllib.request.Request(TTS_URL, body, {"Content-Type": "application/json"}),
+                                   timeout=30)
+        return Response(r.read(), media_type=r.headers.get("Content-Type", "audio/wav"))
+    except Exception:
+        raise HTTPException(503, "no speech model here")
 
 
 if __name__ == "__main__":

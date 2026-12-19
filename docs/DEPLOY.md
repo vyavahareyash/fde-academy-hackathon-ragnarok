@@ -154,3 +154,6 @@ aws lightsail delete-container-service --service-name ragnarok
 | `refers to non-existent image` | The image name doesn't match a pushed one | Run `get-container-images` and use the exact name it lists |
 | `ExpiredToken`, or a credentials error after a while | The `aws login` session has expired | Run `aws login --region ap-southeast-2` again |
 | `Credentials were refreshed, but the refreshed credentials are still expired` with `--profile lsctl` | The login session expired, or `lsctl` exports from a different profile than the one you logged in to | Run `aws sts get-caller-identity`. If it fails, run `aws login --region ap-southeast-2`. If it works, set `lsctl`'s `credential_process` with `--profile default` (see one-time setup) |
+
+## Voice (D9)
+`/voice` reads answers aloud with Ollama's Phonon model when the app runs on an Apple Silicon Mac with `ollama pull phonon` (set `TTS_URL` / `TTS_MODEL` to change it). Phonon has no Linux build, so the deployed container answers `/speak` with 503 and the page falls back to the browser's best English voice. Record the D9 demo locally for the better voice.

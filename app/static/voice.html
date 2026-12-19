@@ -83,7 +83,7 @@ if (Rec) {
 
 $("mic").onclick = () => {
   if (!rec) return;
-  speechSynthesis.cancel();
+  stopSpeaking();
   $("q").value = "";
   $("mic").classList.add("on");
   $("status").textContent = "Listening…";
@@ -121,14 +121,36 @@ function show(j) {
     const li = document.createElement("li"); li.textContent = s; return li; }));
 }
 
-function speak(text) {
-  speechSynthesis.cancel();
+let audio = null, serverVoice = true;  // false once /speak says this host has no speech model
+
+function stopSpeaking() { speechSynthesis.cancel(); if (audio) { audio.pause(); audio = null; } }
+
+// the browser's best English voice: neural/natural voices first, then Google's, then the default
+function bestVoice() {
+  const en = speechSynthesis.getVoices().filter(v => v.lang.startsWith("en"));
+  for (const p of [/natural|neural|premium|enhanced/i, /google (uk|us) english/i, /samantha|daniel|karen/i, /en-IN/i])
+    { const v = en.find(v => p.test(v.name) || p.test(v.lang)); if (v) return v; }
+  return en[0] || null;
+}
+
+async function speak(text) {
+  stopSpeaking();
   // read rupee amounts and clause codes the way a person would
   const said = text.replace(/₹/g, " rupees ").replace(/\bCL-(\d{2})-(\d+)/g, "claim $2").replace(/_/g, " ");
+  if (serverVoice) {
+    try {
+      const r = await fetch("/speak", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: said }) });
+      if (r.ok) { audio = new Audio(URL.createObjectURL(await r.blob())); audio.play(); return; }
+      serverVoice = false;
+    } catch (err) { serverVoice = false; }
+  }
   const u = new SpeechSynthesisUtterance(said);
-  u.lang = "en-IN";
+  const v = bestVoice();
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-IN";
   speechSynthesis.speak(u);
 }
+speechSynthesis.onvoiceschanged = () => {};  // Chrome loads its voice list late; touching it starts the load
 </script>
 </body>
 </html>
